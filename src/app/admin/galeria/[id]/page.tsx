@@ -7,7 +7,7 @@ import AlbumForm from '@/components/admin/AlbumForm';
 
 export const dynamic = 'force-dynamic';
 
-export default async function EditAlbumPage({ params }: { params: { id: string } }) {
+export default async function EditAlbumPage({ params, searchParams }: { params: { id: string }; searchParams?: { zapisano?: string } }) {
   await requireAdmin();
   const album = await getAlbumById(params.id);
   if (!album) notFound();
@@ -25,6 +25,12 @@ export default async function EditAlbumPage({ params }: { params: { id: string }
         }
       />
       <div className="p-6 lg:p-10">
+        {searchParams?.zapisano && (
+          <p className="mb-6 border border-forest/40 bg-forest/5 px-4 py-3 text-sm text-forest">
+            Zmiany zostały zapisane.{' '}
+            <Link href={`/galeria/${album.slug}`} target="_blank" className="underline">Zobacz podgląd →</Link>
+          </p>
+        )}
         <AlbumForm album={album} />
       </div>
     </AdminChrome>

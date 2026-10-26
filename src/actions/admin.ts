@@ -20,7 +20,7 @@ export async function signOut() {
   redirect('/admin/login');
 }
 
-type ActionResult = { ok: boolean; message: string };
+type ActionResult = { ok: boolean; message: string; id?: string; slug?: string };
 
 function str(fd: FormData, key: string): string {
   const v = fd.get(key);
@@ -145,7 +145,10 @@ export async function saveHorse(_prev: ActionResult, fd: FormData): Promise<Acti
   revalidatePath('/admin/konie');
   revalidatePath('/konie');
   revalidatePath(`/konie/${slug}`);
-  redirect('/admin/konie?zapisano=1');
+  // Bez redirect(): akcja jest wołana przez useFormState, a redirect() w tym
+  // trybie na Cloudflare kończył się stroną 404 („Zabłądziłeś w polu") mimo
+  // poprawnego zapisu. Klient sam przechodzi do edycji po `id` (patrz HorseForm).
+  return { ok: true, message: 'Koń został zapisany.', id: horseId ?? undefined, slug };
 }
 
 export async function deleteHorse(id: string): Promise<void> {

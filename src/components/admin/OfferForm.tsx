@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFormState } from 'react-dom';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { Offer } from '@/lib/types';
 import { slugify } from '@/lib/utils';
@@ -32,6 +33,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function OfferForm({ offer }: { offer?: Offer }) {
   const [state, action] = useFormState(saveOffer, { ok: false, message: '' });
+  const router = useRouter();
+  // Po udanym zapisie przechodzimy do edycji tego wpisu (z komunikatem),
+  // zamiast polegać na redirect() w akcji serwera (ten dawał 404 na CF).
+  useEffect(() => {
+    if (state.ok && state.id) router.push(`/admin/oferta/${state.id}?zapisano=1`);
+  }, [state, router]);
   const [slug, setSlug] = useState(offer?.slug ?? '');
   const [slugTouched, setSlugTouched] = useState(Boolean(offer?.slug));
   const [image, setImage] = useState({ url: offer?.image.url ?? '', alt: offer?.image.alt ?? '' });

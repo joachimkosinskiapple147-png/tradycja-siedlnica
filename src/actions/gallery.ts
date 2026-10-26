@@ -13,7 +13,7 @@ async function requireUser() {
   return supabase;
 }
 
-type ActionResult = { ok: boolean; message: string };
+type ActionResult = { ok: boolean; message: string; id?: string; slug?: string };
 
 function str(fd: FormData, key: string): string {
   const v = fd.get(key);
@@ -74,7 +74,8 @@ export async function saveAlbum(_prev: ActionResult, fd: FormData): Promise<Acti
   revalidatePath('/galeria');
   revalidatePath(`/galeria/${slug}`);
   revalidatePath('/');
-  redirect('/admin/galeria?zapisano=1');
+  // Bez redirect() — patrz saveHorse: klient sam przechodzi do edycji po `id`.
+  return { ok: true, message: 'Album został zapisany.', id: albumId ?? undefined, slug };
 }
 
 export async function deleteAlbum(id: string): Promise<void> {

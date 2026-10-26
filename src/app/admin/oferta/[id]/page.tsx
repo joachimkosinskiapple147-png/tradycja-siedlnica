@@ -7,7 +7,7 @@ import OfferForm from '@/components/admin/OfferForm';
 
 export const dynamic = 'force-dynamic';
 
-export default async function EditOfferPage({ params }: { params: { id: string } }) {
+export default async function EditOfferPage({ params, searchParams }: { params: { id: string }; searchParams?: { zapisano?: string } }) {
   await requireAdmin();
   const offer = await getOfferById(params.id);
   if (!offer) notFound();
@@ -20,6 +20,12 @@ export default async function EditOfferPage({ params }: { params: { id: string }
         action={<Link href="/admin/oferta" className="btn-ghost">← Lista</Link>}
       />
       <div className="p-6 lg:p-10">
+        {searchParams?.zapisano && (
+          <p className="mb-6 border border-forest/40 bg-forest/5 px-4 py-3 text-sm text-forest">
+            Zmiany zostały zapisane.{' '}
+            <Link href={`/oferta/${offer.slug}`} target="_blank" className="underline">Zobacz podgląd →</Link>
+          </p>
+        )}
         <OfferForm offer={offer} />
       </div>
     </AdminChrome>

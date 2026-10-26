@@ -7,7 +7,7 @@ import EventForm from '@/components/admin/EventForm';
 
 export const dynamic = 'force-dynamic';
 
-export default async function EditEventPage({ params }: { params: { id: string } }) {
+export default async function EditEventPage({ params, searchParams }: { params: { id: string }; searchParams?: { zapisano?: string } }) {
   await requireAdmin();
   const [event, horses] = await Promise.all([getEventById(params.id), getHorses({ includeUnpublished: true })]);
   if (!event) notFound();
@@ -25,6 +25,12 @@ export default async function EditEventPage({ params }: { params: { id: string }
         }
       />
       <div className="p-6 lg:p-10">
+        {searchParams?.zapisano && (
+          <p className="mb-6 border border-forest/40 bg-forest/5 px-4 py-3 text-sm text-forest">
+            Zmiany zostały zapisane.{' '}
+            <Link href={`/wydarzenia/${event.slug}`} target="_blank" className="underline">Zobacz podgląd →</Link>
+          </p>
+        )}
         <EventForm event={event} horses={horses} />
       </div>
     </AdminChrome>

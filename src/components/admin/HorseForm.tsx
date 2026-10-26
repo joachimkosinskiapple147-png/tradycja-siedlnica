@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFormState } from 'react-dom';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { Horse, VideoCategory } from '@/lib/types';
 import { HORSE_STATUS, SEX_LABEL, VIDEO_CATEGORY_LABEL, VIDEO_CATEGORIES } from '@/lib/constants';
@@ -45,6 +46,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function HorseForm({ horse }: { horse?: Horse }) {
   const [state, action] = useFormState(saveHorse, { ok: false, message: '' });
+  const router = useRouter();
+  // Po udanym zapisie przechodzimy do edycji tego wpisu (z komunikatem),
+  // zamiast polegać na redirect() w akcji serwera (ten dawał 404 na CF).
+  useEffect(() => {
+    if (state.ok && state.id) router.push(`/admin/konie/${state.id}?zapisano=1`);
+  }, [state, router]);
   const [slug, setSlug] = useState(horse?.slug ?? '');
   const [slugTouched, setSlugTouched] = useState(Boolean(horse?.slug));
 

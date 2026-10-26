@@ -4,4 +4,6 @@ compatibility_flags = ["nodejs_compat"]
 main = ".open-next/worker.js"
 [assets]
 directory = ".open-next/assets"
-not_found_handling = "single-page-application"
+# Bez not_found_handling="single-page-application": to aplikacja Next.js
+# (wiele tras + akcje serwera), a nie jednostronicowy SPA. Tryb SPA potrafił
+# zamieniać odpowiedzi tras dynamicznych/akcji na fallback i dokładał 404.

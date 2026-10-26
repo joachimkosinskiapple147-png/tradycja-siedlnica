@@ -14,7 +14,7 @@ async function requireUser() {
   return supabase;
 }
 
-type ActionResult = { ok: boolean; message: string };
+type ActionResult = { ok: boolean; message: string; id?: string; slug?: string };
 
 function str(fd: FormData, key: string): string {
   const v = fd.get(key);
@@ -103,7 +103,8 @@ export async function saveEvent(_prev: ActionResult, fd: FormData): Promise<Acti
   revalidatePath('/wydarzenia');
   revalidatePath(`/wydarzenia/${slug}`);
   revalidatePath('/');
-  redirect('/admin/wydarzenia?zapisano=1');
+  // Bez redirect() — patrz saveHorse: klient sam przechodzi do edycji po `id`.
+  return { ok: true, message: 'Wydarzenie zostało zapisane.', id: eventId ?? undefined, slug };
 }
 
 export async function deleteEvent(id: string): Promise<void> {

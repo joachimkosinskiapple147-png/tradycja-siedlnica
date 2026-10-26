@@ -13,7 +13,7 @@ async function requireUser() {
   return supabase;
 }
 
-type ActionResult = { ok: boolean; message: string };
+type ActionResult = { ok: boolean; message: string; id?: string; slug?: string };
 
 function str(fd: FormData, key: string): string {
   const v = fd.get(key);
@@ -49,13 +49,15 @@ export async function saveOffer(_prev: ActionResult, fd: FormData): Promise<Acti
     position: numOrNull(fd, 'position') ?? 0,
   };
 
+  let offerId = id;
   try {
     if (id) {
       const { error } = await supabase.from('offers').update(offerRow).eq('id', id);
       if (error) throw error;
     } else {
-      const { error } = await supabase.from('offers').insert(offerRow);
+      const { data, error } = await supabase.from('offers').insert(offerRow).select('id').single();
       if (error) throw error;
+      offerId = data.id;
     }
   } catch (e) {
     console.error('[saveOffer]', e);
@@ -65,7 +67,8 @@ export async function saveOffer(_prev: ActionResult, fd: FormData): Promise<Acti
   revalidatePath('/admin/oferta');
   revalidatePath('/oferta');
   revalidatePath('/');
-  redirect('/admin/oferta?zapisano=1');
+  // Bez redirect() — patrz saveHorse: klient sam przechodzi do edycji po `id`.
+  return { ok: true, message: 'Oferta została zapisana.', id: offerId ?? undefined, slug };
 }
 
 export async function deleteOffer(id: string): Promise<void> {

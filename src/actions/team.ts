@@ -13,7 +13,7 @@ async function requireUser() {
   return supabase;
 }
 
-type ActionResult = { ok: boolean; message: string };
+type ActionResult = { ok: boolean; message: string; id?: string; slug?: string };
 
 function str(fd: FormData, key: string): string {
   const v = fd.get(key);
@@ -56,13 +56,15 @@ export async function saveRider(_prev: ActionResult, fd: FormData): Promise<Acti
     publish: str(fd, 'publish') || 'szkic',
   };
 
+  let riderId = id;
   try {
     if (id) {
       const { error } = await supabase.from('riders').update(row).eq('id', id);
       if (error) throw error;
     } else {
-      const { error } = await supabase.from('riders').insert(row);
+      const { data, error } = await supabase.from('riders').insert(row).select('id').single();
       if (error) throw error;
+      riderId = data.id;
     }
   } catch (e) {
     console.error('[saveRider]', e);
@@ -73,7 +75,8 @@ export async function saveRider(_prev: ActionResult, fd: FormData): Promise<Acti
   revalidatePath('/jezdcy');
   revalidatePath(`/jezdcy/${slug}`);
   revalidatePath('/');
-  redirect('/admin/jezdcy?zapisano=1');
+  // Bez redirect() — patrz saveHorse: klient sam przechodzi do edycji po `id`.
+  return { ok: true, message: 'Jeździec został zapisany.', id: riderId ?? undefined, slug };
 }
 
 export async function deleteRider(id: string): Promise<void> {
@@ -128,13 +131,15 @@ export async function saveStallion(_prev: ActionResult, fd: FormData): Promise<A
     publish: str(fd, 'publish') || 'szkic',
   };
 
+  let stallionId = id;
   try {
     if (id) {
       const { error } = await supabase.from('stallions').update(row).eq('id', id);
       if (error) throw error;
     } else {
-      const { error } = await supabase.from('stallions').insert(row);
+      const { data, error } = await supabase.from('stallions').insert(row).select('id').single();
       if (error) throw error;
+      stallionId = data.id;
     }
   } catch (e) {
     console.error('[saveStallion]', e);
@@ -145,7 +150,8 @@ export async function saveStallion(_prev: ActionResult, fd: FormData): Promise<A
   revalidatePath('/stanowka');
   revalidatePath(`/stanowka/${slug}`);
   revalidatePath('/');
-  redirect('/admin/stanowka?zapisano=1');
+  // Bez redirect() — patrz saveHorse: klient sam przechodzi do edycji po `id`.
+  return { ok: true, message: 'Ogier został zapisany.', id: stallionId ?? undefined, slug };
 }
 
 export async function deleteStallion(id: string): Promise<void> {
@@ -193,13 +199,15 @@ export async function saveLegend(_prev: ActionResult, fd: FormData): Promise<Act
     publish: str(fd, 'publish') || 'opublikowany',
   };
 
+  let legendId = id;
   try {
     if (id) {
       const { error } = await supabase.from('legends').update(row).eq('id', id);
       if (error) throw error;
     } else {
-      const { error } = await supabase.from('legends').insert(row);
+      const { data, error } = await supabase.from('legends').insert(row).select('id').single();
       if (error) throw error;
+      legendId = data.id;
     }
   } catch (e) {
     console.error('[saveLegend]', e);
@@ -210,7 +218,8 @@ export async function saveLegend(_prev: ActionResult, fd: FormData): Promise<Act
   revalidatePath('/legendy');
   revalidatePath(`/legendy/${slug}`);
   revalidatePath('/');
-  redirect('/admin/legendy?zapisano=1');
+  // Bez redirect() — patrz saveHorse: klient sam przechodzi do edycji po `id`.
+  return { ok: true, message: 'Legenda została zapisana.', id: legendId ?? undefined, slug };
 }
 
 export async function deleteLegend(id: string): Promise<void> {

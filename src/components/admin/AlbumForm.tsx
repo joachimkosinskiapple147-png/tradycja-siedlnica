@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFormState } from 'react-dom';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { Album } from '@/lib/types';
 import { slugify } from '@/lib/utils';
@@ -33,6 +34,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function AlbumForm({ album }: { album?: Album }) {
   const [state, action] = useFormState(saveAlbum, { ok: false, message: '' });
+  const router = useRouter();
+  // Po udanym zapisie przechodzimy do edycji tego wpisu (z komunikatem),
+  // zamiast polegać na redirect() w akcji serwera (ten dawał 404 na CF).
+  useEffect(() => {
+    if (state.ok && state.id) router.push(`/admin/galeria/${state.id}?zapisano=1`);
+  }, [state, router]);
   const [slug, setSlug] = useState(album?.slug ?? '');
   const [slugTouched, setSlugTouched] = useState(Boolean(album?.slug));
   const [cover, setCover] = useState({ url: album?.cover.url ?? '', alt: album?.cover.alt ?? '' });
