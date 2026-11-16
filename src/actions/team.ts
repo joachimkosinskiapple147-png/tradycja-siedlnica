@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
-import { slugify } from '@/lib/utils';
+import { uniqueSlug } from '@/lib/slug';
 
 async function requireUser() {
   const supabase = createClient();
@@ -36,7 +36,7 @@ export async function saveRider(_prev: ActionResult, fd: FormData): Promise<Acti
   if (name.length < 2) return { ok: false, message: 'Podaj imię i nazwisko jeźdźca.' };
   const role = str(fd, 'role');
   if (role.length < 2) return { ok: false, message: 'Podaj rolę (np. Trener główny · skoki).' };
-  const slug = str(fd, 'slug') || slugify(name);
+  const slug = await uniqueSlug(supabase, 'riders', name, id);
   const horseSlugs = fd.getAll('horse_slug').map(String).map((s) => s.trim()).filter(Boolean);
 
   const row = {
@@ -68,7 +68,7 @@ export async function saveRider(_prev: ActionResult, fd: FormData): Promise<Acti
     }
   } catch (e) {
     console.error('[saveRider]', e);
-    return { ok: false, message: 'Nie udało się zapisać jeźdźca. Sprawdź dane (np. unikalny adres URL).' };
+    return { ok: false, message: 'Nie udało się zapisać jeźdźca. Spróbuj zapisać ponownie.' };
   }
 
   revalidatePath('/admin/jezdcy');
@@ -105,7 +105,7 @@ export async function saveStallion(_prev: ActionResult, fd: FormData): Promise<A
   const id = str(fd, 'id') || null;
   const name = str(fd, 'name');
   if (name.length < 2) return { ok: false, message: 'Podaj imię ogiera.' };
-  const slug = str(fd, 'slug') || slugify(name);
+  const slug = await uniqueSlug(supabase, 'stallions', name, id);
 
   const galleryUrls = fd.getAll('gallery_url').map(String).map((s) => s.trim()).filter(Boolean);
   const galleryAlts = fd.getAll('gallery_alt').map(String);
@@ -194,7 +194,7 @@ export async function saveStallion(_prev: ActionResult, fd: FormData): Promise<A
     }
   } catch (e) {
     console.error('[saveStallion]', e);
-    return { ok: false, message: 'Nie udało się zapisać ogiera. Sprawdź dane (np. unikalny adres URL).' };
+    return { ok: false, message: 'Nie udało się zapisać ogiera. Spróbuj zapisać ponownie.' };
   }
 
   revalidatePath('/admin/stanowka');
@@ -231,7 +231,7 @@ export async function saveLegend(_prev: ActionResult, fd: FormData): Promise<Act
   const id = str(fd, 'id') || null;
   const name = str(fd, 'name');
   if (name.length < 2) return { ok: false, message: 'Podaj imię legendy.' };
-  const slug = str(fd, 'slug') || slugify(name);
+  const slug = await uniqueSlug(supabase, 'legends', name, id);
 
   const galleryUrls = fd.getAll('gallery_url').map(String).map((s) => s.trim()).filter(Boolean);
   const galleryAlts = fd.getAll('gallery_alt').map(String);
@@ -302,7 +302,7 @@ export async function saveLegend(_prev: ActionResult, fd: FormData): Promise<Act
     }
   } catch (e) {
     console.error('[saveLegend]', e);
-    return { ok: false, message: 'Nie udało się zapisać legendy. Sprawdź dane (np. unikalny adres URL).' };
+    return { ok: false, message: 'Nie udało się zapisać legendy. Spróbuj zapisać ponownie.' };
   }
 
   revalidatePath('/admin/legendy');

@@ -5,7 +5,6 @@ import { useFormState } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { Rider } from '@/lib/types';
-import { slugify } from '@/lib/utils';
 import { saveRider } from '@/actions/team';
 import { SubmitButton } from '@/components/site/FormBits';
 import SingleImageField from '@/components/admin/SingleImageField';
@@ -39,8 +38,6 @@ export default function RiderForm({ rider, horseOptions }: { rider?: Rider; hors
   useEffect(() => {
     if (state.ok && state.id) router.push(`/admin/jezdcy/${state.id}?zapisano=1`);
   }, [state, router]);
-  const [slug, setSlug] = useState(rider?.slug ?? '');
-  const [slugTouched, setSlugTouched] = useState(Boolean(rider?.slug));
   const [image, setImage] = useState({ url: rider?.image.url ?? '', alt: rider?.image.alt ?? '' });
   const [horses, setHorses] = useState<string[]>(rider?.horse_slugs?.length ? rider.horse_slugs : []);
 
@@ -67,15 +64,6 @@ export default function RiderForm({ rider, horseOptions }: { rider?: Rider; hors
                 name="name"
                 required
                 defaultValue={rider?.name}
-                onChange={(e) => !slugTouched && setSlug(slugify(e.target.value))}
-                className={inputCls}
-              />
-            </L>
-            <L label="Adres URL (slug)">
-              <input
-                name="slug"
-                value={slug}
-                onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); }}
                 className={inputCls}
               />
             </L>
@@ -109,7 +97,7 @@ export default function RiderForm({ rider, horseOptions }: { rider?: Rider; hors
               alt={image.alt}
               onUrlChange={(url) => setImage((c) => ({ ...c, url }))}
               onAltChange={(alt) => setImage((c) => ({ ...c, alt }))}
-              folder={`riders/${slug || 'nowy'}`}
+              folder={`riders/nowy`}
             />
           </Section>
 

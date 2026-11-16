@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { Horse, VideoCategory } from '@/lib/types';
 import { HORSE_STATUS, SEX_LABEL, VIDEO_CATEGORY_LABEL, VIDEO_CATEGORIES } from '@/lib/constants';
-import { slugify } from '@/lib/utils';
 import { saveHorse } from '@/actions/admin';
 import { SubmitButton } from '@/components/site/FormBits';
 import ImageUploader, { type ImageRow } from '@/components/admin/ImageUploader';
@@ -52,8 +51,6 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
   useEffect(() => {
     if (state.ok && state.id) router.push(`/admin/konie/${state.id}?zapisano=1`);
   }, [state, router]);
-  const [slug, setSlug] = useState(horse?.slug ?? '');
-  const [slugTouched, setSlugTouched] = useState(Boolean(horse?.slug));
 
   const [images, setImages] = useState<ImageRow[]>(
     horse?.images.map((i) => ({ url: i.url, alt: i.alt ?? '', caption: i.caption ?? '' })) ?? []
@@ -119,22 +116,8 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
                 name="name"
                 required
                 defaultValue={horse?.name}
-                onChange={(e) => !slugTouched && setSlug(slugify(e.target.value))}
                 className={inputCls}
               />
-            </L>
-            <L label="Adres URL (slug)">
-              <input
-                name="slug"
-                value={slug}
-                onChange={(e) => {
-                  setSlug(e.target.value);
-                  setSlugTouched(true);
-                }}
-                placeholder="np. cyprian"
-                className={inputCls}
-              />
-              <span className="mt-1 block text-[0.72rem] text-charcoal/50">/konie/{slug || 'adres-konia'}</span>
             </L>
             <L label="Opis">
               <textarea name="description" rows={6} defaultValue={horse?.description ?? ''} className={inputCls} />
@@ -189,7 +172,7 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
               Wgraj jedno lub wiele zdjęć bezpośrednio z komputera. Pierwsze zdjęcie na liście jest
               zdjęciem głównym (okładką) — użyj strzałek lub „Ustaw jako główne”, aby zmienić kolejność.
             </p>
-            <ImageUploader images={images} onChange={setImages} folder={`horses/${slug || 'nowy'}`} />
+            <ImageUploader images={images} onChange={setImages} folder={`horses/nowy`} />
           </Section>
 
           <Section title="Filmy z YouTube">

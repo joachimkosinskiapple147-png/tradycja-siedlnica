@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
-import { slugify } from '@/lib/utils';
+import { uniqueSlug } from '@/lib/slug';
 
 async function requireUser() {
   const supabase = createClient();
@@ -33,7 +33,7 @@ export async function saveAlbum(_prev: ActionResult, fd: FormData): Promise<Acti
   const id = str(fd, 'id') || null;
   const title = str(fd, 'title');
   if (title.length < 2) return { ok: false, message: 'Podaj tytuł albumu.' };
-  const slug = str(fd, 'slug') || slugify(title);
+  const slug = await uniqueSlug(supabase, 'albums', title, id);
 
   const albumRow = {
     title,
@@ -67,7 +67,7 @@ export async function saveAlbum(_prev: ActionResult, fd: FormData): Promise<Acti
     }
   } catch (e) {
     console.error('[saveAlbum]', e);
-    return { ok: false, message: 'Nie udało się zapisać albumu. Sprawdź dane (np. unikalny adres URL).' };
+    return { ok: false, message: 'Nie udało się zapisać albumu. Spróbuj zapisać ponownie.' };
   }
 
   revalidatePath('/admin/galeria');

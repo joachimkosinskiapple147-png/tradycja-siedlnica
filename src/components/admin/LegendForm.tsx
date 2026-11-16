@@ -5,7 +5,6 @@ import { useFormState } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { Legend } from '@/lib/types';
-import { slugify } from '@/lib/utils';
 import { saveLegend } from '@/actions/team';
 import { SubmitButton } from '@/components/site/FormBits';
 import SingleImageField from '@/components/admin/SingleImageField';
@@ -44,8 +43,6 @@ export default function LegendForm({ legend }: { legend?: Legend }) {
   useEffect(() => {
     if (state.ok && state.id) router.push(`/admin/legendy/${state.id}?zapisano=1`);
   }, [state, router]);
-  const [slug, setSlug] = useState(legend?.slug ?? '');
-  const [slugTouched, setSlugTouched] = useState(Boolean(legend?.slug));
   const [image, setImage] = useState({ url: legend?.image.url ?? '', alt: legend?.image.alt ?? '' });
   const [gallery, setGallery] = useState<ImageRow[]>(
     legend?.gallery.map((g) => ({ url: g.url, alt: g.alt ?? '', caption: '' })) ?? []
@@ -92,15 +89,6 @@ export default function LegendForm({ legend }: { legend?: Legend }) {
                 name="name"
                 required
                 defaultValue={legend?.name}
-                onChange={(e) => !slugTouched && setSlug(slugify(e.target.value))}
-                className={inputCls}
-              />
-            </L>
-            <L label="Adres URL (slug)">
-              <input
-                name="slug"
-                value={slug}
-                onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); }}
                 className={inputCls}
               />
             </L>
@@ -138,7 +126,7 @@ export default function LegendForm({ legend }: { legend?: Legend }) {
               alt={image.alt}
               onUrlChange={(url) => setImage((c) => ({ ...c, url }))}
               onAltChange={(alt) => setImage((c) => ({ ...c, alt }))}
-              folder={`legends/${slug || 'nowa'}`}
+              folder={`legends/nowa`}
             />
           </Section>
 
@@ -146,7 +134,7 @@ export default function LegendForm({ legend }: { legend?: Legend }) {
             <p className="text-[0.8rem] text-charcoal/60">
               Dodatkowe zdjęcia legendy. Pierwsze zdjęcie na liście jest zdjęciem głównym galerii.
             </p>
-            <ImageUploader images={gallery} onChange={setGallery} folder={`legends/${slug || 'nowa'}`} />
+            <ImageUploader images={gallery} onChange={setGallery} folder={`legends/nowa`} />
           </Section>
 
           <Section title="Filmy z YouTube">

@@ -5,7 +5,6 @@ import { useFormState } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { EventItem, Horse } from '@/lib/types';
-import { slugify } from '@/lib/utils';
 import { saveEvent } from '@/actions/events';
 import { SubmitButton } from '@/components/site/FormBits';
 import ImageUploader, { type ImageRow } from '@/components/admin/ImageUploader';
@@ -40,8 +39,6 @@ export default function EventForm({ event, horses }: { event?: EventItem; horses
   useEffect(() => {
     if (state.ok && state.id) router.push(`/admin/wydarzenia/${state.id}?zapisano=1`);
   }, [state, router]);
-  const [slug, setSlug] = useState(event?.slug ?? '');
-  const [slugTouched, setSlugTouched] = useState(Boolean(event?.slug));
   const [cover, setCover] = useState({ url: event?.cover.url ?? '', alt: event?.cover.alt ?? '' });
   const [gallery, setGallery] = useState<ImageRow[]>(
     event?.gallery.map((g) => ({ url: g.url, alt: g.alt ?? '' })) ?? []
@@ -89,7 +86,6 @@ export default function EventForm({ event, horses }: { event?: EventItem; horses
                   name="title"
                   required
                   defaultValue={event?.title}
-                  onChange={(e) => !slugTouched && setSlug(slugify(e.target.value))}
                   className={inputCls}
                 />
               </L>
@@ -97,15 +93,6 @@ export default function EventForm({ event, horses }: { event?: EventItem; horses
                 <input name="category" defaultValue={event?.category ?? ''} placeholder="np. Dzień otwarty" className={inputCls} />
               </L>
             </div>
-            <L label="Adres URL (slug)">
-              <input
-                name="slug"
-                value={slug}
-                onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); }}
-                className={inputCls}
-              />
-              <span className="mt-1 block text-[0.72rem] text-charcoal/50">/wydarzenia/{slug || 'adres-wydarzenia'}</span>
-            </L>
             <div className="grid gap-4 sm:grid-cols-2">
               <L label="Data *">
                 <input name="date" type="date" required defaultValue={event?.date} className={inputCls} />
@@ -132,12 +119,12 @@ export default function EventForm({ event, horses }: { event?: EventItem; horses
               alt={cover.alt}
               onUrlChange={(url) => setCover((c) => ({ ...c, url }))}
               onAltChange={(alt) => setCover((c) => ({ ...c, alt }))}
-              folder={`events/${slug || 'nowe'}`}
+              folder={`events/nowe`}
             />
           </Section>
 
           <Section title="Galeria zdjęć">
-            <ImageUploader images={gallery} onChange={setGallery} folder={`events/${slug || 'nowe'}/galeria`} coverHint={false} />
+            <ImageUploader images={gallery} onChange={setGallery} folder={`events/nowe/galeria`} coverHint={false} />
           </Section>
 
           <Section title="Filmy (YouTube)">

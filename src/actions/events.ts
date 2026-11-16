@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
-import { slugify } from '@/lib/utils';
+import { uniqueSlug } from '@/lib/slug';
 import { extractYouTubeId } from '@/lib/youtube';
 
 async function requireUser() {
@@ -34,7 +34,7 @@ export async function saveEvent(_prev: ActionResult, fd: FormData): Promise<Acti
   const id = str(fd, 'id') || null;
   const title = str(fd, 'title');
   if (title.length < 2) return { ok: false, message: 'Podaj tytuł wydarzenia.' };
-  const slug = str(fd, 'slug') || slugify(title);
+  const slug = await uniqueSlug(supabase, 'events', title, id);
   const date = str(fd, 'date');
   if (!date) return { ok: false, message: 'Podaj datę wydarzenia.' };
 
@@ -96,7 +96,7 @@ export async function saveEvent(_prev: ActionResult, fd: FormData): Promise<Acti
     }
   } catch (e) {
     console.error('[saveEvent]', e);
-    return { ok: false, message: 'Nie udało się zapisać wydarzenia. Sprawdź dane (np. unikalny adres URL).' };
+    return { ok: false, message: 'Nie udało się zapisać wydarzenia. Spróbuj zapisać ponownie.' };
   }
 
   revalidatePath('/admin/wydarzenia');

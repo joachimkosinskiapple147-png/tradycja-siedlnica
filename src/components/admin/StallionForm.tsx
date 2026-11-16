@@ -5,7 +5,6 @@ import { useFormState } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { Stallion } from '@/lib/types';
-import { slugify } from '@/lib/utils';
 import { saveStallion } from '@/actions/team';
 import { SubmitButton } from '@/components/site/FormBits';
 import SingleImageField from '@/components/admin/SingleImageField';
@@ -44,8 +43,6 @@ export default function StallionForm({ stallion }: { stallion?: Stallion }) {
   useEffect(() => {
     if (state.ok && state.id) router.push(`/admin/stanowka/${state.id}?zapisano=1`);
   }, [state, router]);
-  const [slug, setSlug] = useState(stallion?.slug ?? '');
-  const [slugTouched, setSlugTouched] = useState(Boolean(stallion?.slug));
   const [image, setImage] = useState({ url: stallion?.image.url ?? '', alt: stallion?.image.alt ?? '' });
   const [gallery, setGallery] = useState<ImageRow[]>(
     stallion?.gallery.map((g) => ({ url: g.url, alt: g.alt ?? '', caption: g.caption ?? '' })) ?? []
@@ -95,15 +92,6 @@ export default function StallionForm({ stallion }: { stallion?: Stallion }) {
                 name="name"
                 required
                 defaultValue={stallion?.name}
-                onChange={(e) => !slugTouched && setSlug(slugify(e.target.value))}
-                className={inputCls}
-              />
-            </L>
-            <L label="Adres URL (slug)">
-              <input
-                name="slug"
-                value={slug}
-                onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); }}
                 className={inputCls}
               />
             </L>
@@ -163,7 +151,7 @@ export default function StallionForm({ stallion }: { stallion?: Stallion }) {
               alt={pedImage.alt}
               onUrlChange={(url) => setPedImage((c) => ({ ...c, url }))}
               onAltChange={(alt) => setPedImage((c) => ({ ...c, alt }))}
-              folder={`stallions/${slug || 'nowy'}/rodowod`}
+              folder={`stallions/nowy/rodowod`}
             />
           </Section>
 
@@ -191,7 +179,7 @@ export default function StallionForm({ stallion }: { stallion?: Stallion }) {
               alt={image.alt}
               onUrlChange={(url) => setImage((c) => ({ ...c, url }))}
               onAltChange={(alt) => setImage((c) => ({ ...c, alt }))}
-              folder={`stallions/${slug || 'nowy'}`}
+              folder={`stallions/nowy`}
             />
           </Section>
 
@@ -199,7 +187,7 @@ export default function StallionForm({ stallion }: { stallion?: Stallion }) {
             <p className="text-[0.8rem] text-charcoal/60">
               Dodatkowe zdjęcia ogiera. Pierwsze zdjęcie na liście jest zdjęciem głównym galerii.
             </p>
-            <ImageUploader images={gallery} onChange={setGallery} folder={`stallions/${slug || 'nowy'}`} />
+            <ImageUploader images={gallery} onChange={setGallery} folder={`stallions/nowy`} />
           </Section>
 
           <Section title="Filmy z YouTube">

@@ -5,7 +5,6 @@ import { useFormState } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { Offer } from '@/lib/types';
-import { slugify } from '@/lib/utils';
 import { saveOffer } from '@/actions/offers';
 import { SubmitButton } from '@/components/site/FormBits';
 import SingleImageField from '@/components/admin/SingleImageField';
@@ -39,8 +38,6 @@ export default function OfferForm({ offer }: { offer?: Offer }) {
   useEffect(() => {
     if (state.ok && state.id) router.push(`/admin/oferta/${state.id}?zapisano=1`);
   }, [state, router]);
-  const [slug, setSlug] = useState(offer?.slug ?? '');
-  const [slugTouched, setSlugTouched] = useState(Boolean(offer?.slug));
   const [image, setImage] = useState({ url: offer?.image.url ?? '', alt: offer?.image.alt ?? '' });
   const [benefits, setBenefits] = useState<string[]>(offer?.benefits?.length ? offer.benefits : ['']);
 
@@ -67,15 +64,6 @@ export default function OfferForm({ offer }: { offer?: Offer }) {
                 name="title"
                 required
                 defaultValue={offer?.title}
-                onChange={(e) => !slugTouched && setSlug(slugify(e.target.value))}
-                className={inputCls}
-              />
-            </L>
-            <L label="Adres URL (slug)">
-              <input
-                name="slug"
-                value={slug}
-                onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); }}
                 className={inputCls}
               />
             </L>
@@ -97,7 +85,7 @@ export default function OfferForm({ offer }: { offer?: Offer }) {
               alt={image.alt}
               onUrlChange={(url) => setImage((c) => ({ ...c, url }))}
               onAltChange={(alt) => setImage((c) => ({ ...c, alt }))}
-              folder={`offers/${slug || 'nowa'}`}
+              folder={`offers/nowa`}
             />
           </Section>
 

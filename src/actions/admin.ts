@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
-import { slugify } from '@/lib/utils';
+import { uniqueSlug } from '@/lib/slug';
 import { extractYouTubeId } from '@/lib/youtube';
 
 async function requireUser() {
@@ -47,7 +47,7 @@ export async function saveHorse(_prev: ActionResult, fd: FormData): Promise<Acti
   const name = str(fd, 'name');
   if (name.length < 2) return { ok: false, message: 'Podaj imię konia.' };
 
-  const slug = str(fd, 'slug') || slugify(name);
+  const slug = await uniqueSlug(supabase, 'horses', name, id);
 
   const horseRow = {
     name,
@@ -138,7 +138,7 @@ export async function saveHorse(_prev: ActionResult, fd: FormData): Promise<Acti
     }
   } catch (e) {
     console.error('[saveHorse]', e);
-    return { ok: false, message: 'Nie udało się zapisać konia. Sprawdź dane (np. unikalny adres URL).' };
+    return { ok: false, message: 'Nie udało się zapisać konia. Spróbuj zapisać ponownie.' };
   }
 
   revalidatePath('/admin/konie');

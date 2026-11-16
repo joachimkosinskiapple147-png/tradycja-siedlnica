@@ -5,7 +5,6 @@ import { useFormState } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { Album } from '@/lib/types';
-import { slugify } from '@/lib/utils';
 import { saveAlbum } from '@/actions/gallery';
 import { SubmitButton } from '@/components/site/FormBits';
 import ImageUploader, { type ImageRow } from '@/components/admin/ImageUploader';
@@ -40,8 +39,6 @@ export default function AlbumForm({ album }: { album?: Album }) {
   useEffect(() => {
     if (state.ok && state.id) router.push(`/admin/galeria/${state.id}?zapisano=1`);
   }, [state, router]);
-  const [slug, setSlug] = useState(album?.slug ?? '');
-  const [slugTouched, setSlugTouched] = useState(Boolean(album?.slug));
   const [cover, setCover] = useState({ url: album?.cover.url ?? '', alt: album?.cover.alt ?? '' });
   const [images, setImages] = useState<ImageRow[]>(
     album?.images.map((i) => ({ url: i.url, alt: i.alt ?? '' })) ?? []
@@ -73,18 +70,8 @@ export default function AlbumForm({ album }: { album?: Album }) {
                 name="title"
                 required
                 defaultValue={album?.title}
-                onChange={(e) => !slugTouched && setSlug(slugify(e.target.value))}
                 className={inputCls}
               />
-            </L>
-            <L label="Adres URL (slug)">
-              <input
-                name="slug"
-                value={slug}
-                onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); }}
-                className={inputCls}
-              />
-              <span className="mt-1 block text-[0.72rem] text-charcoal/50">/galeria/{slug || 'adres-albumu'}</span>
             </L>
             <div className="grid gap-4 sm:grid-cols-2">
               <L label="Data">
@@ -106,12 +93,12 @@ export default function AlbumForm({ album }: { album?: Album }) {
               alt={cover.alt}
               onUrlChange={(url) => setCover((c) => ({ ...c, url }))}
               onAltChange={(alt) => setCover((c) => ({ ...c, alt }))}
-              folder={`albums/${slug || 'nowy'}`}
+              folder={`albums/nowy`}
             />
           </Section>
 
           <Section title="Zdjęcia w albumie">
-            <ImageUploader images={images} onChange={setImages} folder={`albums/${slug || 'nowy'}/zdjecia`} coverHint={false} />
+            <ImageUploader images={images} onChange={setImages} folder={`albums/nowy/zdjecia`} coverHint={false} />
           </Section>
         </div>
 
