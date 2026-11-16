@@ -87,6 +87,30 @@ export default function SiteSettingsForm({ settings }: { settings: SiteSettings 
         <L label="Domyślny opis SEO"><textarea name="seo_description" rows={3} defaultValue={settings.seo_description} className={inputCls} /></L>
       </Section>
 
+      <Section title="Widoczność zakładek">
+        <label className="flex items-start gap-3">
+          <input type="checkbox" name="show_gallery" defaultChecked={settings.show_gallery} className="mt-1" />
+          <span>
+            <span className={labelCls}>Galeria</span>
+            <span className="mt-1 block text-[0.72rem] text-charcoal/50">Galeria ukryta — pokaż dopiero po włączeniu.</span>
+          </span>
+        </label>
+        <label className="flex items-start gap-3">
+          <input type="checkbox" name="show_events" defaultChecked={settings.show_events} className="mt-1" />
+          <span>
+            <span className={labelCls}>Wydarzenia</span>
+            <span className="mt-1 block text-[0.72rem] text-charcoal/50">Wydarzenia ukryte — pokaż dopiero po włączeniu.</span>
+          </span>
+        </label>
+        <label className="flex items-start gap-3">
+          <input type="checkbox" name="show_success" defaultChecked={settings.show_success} className="mt-1" />
+          <span>
+            <span className={labelCls}>Sukcesy</span>
+            <span className="mt-1 block text-[0.72rem] text-charcoal/50">Sukcesy — nowa zakładka z timeline, domyślnie wyłączona.</span>
+          </span>
+        </label>
+      </Section>
+
       <Section title="Stopka">
         <L label="Tekst w stopce"><textarea name="footer_text" rows={3} defaultValue={settings.footer_text} className={inputCls} /></L>
       </Section>

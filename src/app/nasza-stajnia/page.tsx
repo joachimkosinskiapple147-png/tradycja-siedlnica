@@ -1,9 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { getAboutContent, getTimeline } from '@/lib/data/queries';
+import { getAboutContent, getTimeline, getFeaturedRiders, getFeaturedHorses } from '@/lib/data/queries';
 import { buildMetadata } from '@/lib/seo';
 import { PageHero, SectionHeader, Ornament } from '@/components/ui/Primitives';
 import { Timeline } from '@/components/site/Cards';
+import HorseCard from '@/components/site/HorseCard';
+import RiderCard from '@/components/site/RiderCard';
 import Reveal from '@/components/ui/Reveal';
 
 export const metadata = buildMetadata({
@@ -16,7 +18,7 @@ export const metadata = buildMetadata({
 export const dynamic = 'force-dynamic';
 
 export default async function StablePage() {
-  const [timeline, about] = await Promise.all([getTimeline(), getAboutContent()]);
+  const [timeline, about, riders, horses] = await Promise.all([getTimeline(), getAboutContent(), getFeaturedRiders(4), getFeaturedHorses(3)]);
   const aboutParagraphs = about.intro_text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 
   const values = [
@@ -50,7 +52,7 @@ export default async function StablePage() {
             </div>
           </Reveal>
           <Reveal delay={120}>
-            <div className="relative aspect-[4/5] overflow-hidden">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl">
               <Image src="/images/full/wega-okragla-ujezdzalnia.webp" alt="Ujeżdżalnia i padoki stajni" fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" />
             </div>
           </Reveal>
@@ -76,6 +78,37 @@ export default async function StablePage() {
         </div>
       </section>
 
+      {/* Sport: jeźdźcy i konie */}
+      {(riders.length > 0 || horses.length > 0) && (
+      <section className="bg-cream py-section">
+        <div className="shell">
+          <Reveal><SectionHeader eyebrow="Stajnia sportowa" title="Sport w Tradycji" intro="Ludzie i konie, którzy reprezentują naszą stajnię na parkurach i ujeżdżalniach." /></Reveal>
+          {riders.length > 0 && (
+            <>
+              <div className="mt-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+                <h3 className="font-display text-2xl text-navy">Top jeźdźcy</h3>
+                <Link href="/jezdcy" className="btn-ghost self-start !py-2.5 md:self-auto">Wszyscy jeźdźcy</Link>
+              </div>
+              <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+                {riders.map((r, i) => (<Reveal key={r.id} delay={(i % 4) * 70}><RiderCard rider={r} /></Reveal>))}
+              </div>
+            </>
+          )}
+          {horses.length > 0 && (
+            <>
+              <div className="mt-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+                <h3 className="font-display text-2xl text-navy">Nasze konie</h3>
+                <Link href="/konie" className="btn-ghost self-start !py-2.5 md:self-auto">Wszystkie konie</Link>
+              </div>
+              <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+                {horses.map((h, i) => (<Reveal key={h.id} delay={(i % 3) * 70}><HorseCard horse={h} priority={i === 0} /></Reveal>))}
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+      )}
+
       {/* Obiekty — pasek zdjęć */}
       <section className="bg-ivory py-section">
         <div className="shell">
@@ -90,7 +123,7 @@ export default async function StablePage() {
               { src: 'wega-okragla-ujezdzalnia', alt: 'Okrągła ujeżdżalnia' },
             ].map((im, i) => (
               <Reveal key={im.src} delay={(i % 3) * 80}>
-                <div className="relative aspect-[4/3] overflow-hidden bg-beige-soft">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-beige-soft">
                   <Image src={`/images/full/${im.src}.webp`} alt={im.alt} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition-transform duration-[900ms] ease-editorial hover:scale-105" />
                 </div>
               </Reveal>

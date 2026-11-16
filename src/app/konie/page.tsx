@@ -1,65 +1,32 @@
 import Link from 'next/link';
-import { getHorses, getHorseFilterOptions } from '@/lib/data/queries';
+import { getHorses } from '@/lib/data/queries';
 import { buildMetadata } from '@/lib/seo';
 import { PageHero, EmptyState } from '@/components/ui/Primitives';
-import HorseFilters from '@/components/site/HorseFilters';
 import HorseCard from '@/components/site/HorseCard';
 import Reveal from '@/components/ui/Reveal';
-import type { Horse } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata = buildMetadata({
   title: 'Konie',
   description:
-    'Katalog koni z hodowli Tradycja Siedlnica. Filtruj po statusie, płci, rasie i przeznaczeniu.',
+    'Katalog koni z hodowli Tradycja Siedlnica — konie sportowe, rekreacyjne i materiał hodowlany.',
   path: '/konie',
 });
 
 const PER_PAGE = 9;
-
-function sortHorses(list: Horse[], sort?: string): Horse[] {
-  const copy = [...list];
-  switch (sort) {
-    case 'new':
-      return copy.sort((a, b) => (b.birth_year ?? 0) - (a.birth_year ?? 0));
-    case 'old':
-      return copy.sort((a, b) => (a.birth_year ?? 9999) - (b.birth_year ?? 9999));
-    case 'name':
-      return copy.sort((a, b) => a.name.localeCompare(b.name, 'pl'));
-    default:
-      return copy.sort((a, b) => Number(b.featured) - Number(a.featured) || a.position - b.position);
-  }
-}
 
 export default async function HorsesPage({
   searchParams,
 }: {
   searchParams: Record<string, string | undefined>;
 }) {
-  const allPublished = await getHorses();
-  const { breeds, disciplines } = getHorseFilterOptions(allPublished);
-
-  const filtered = await getHorses({
-    status: searchParams.status,
-    sex: searchParams.sex,
-    breed: searchParams.breed,
-    discipline: searchParams.discipline,
-    search: searchParams.search,
-  });
-  const sorted = sortHorses(filtered, searchParams.sort);
+  const all = await getHorses();
+  const sorted = [...all].sort((a, b) => Number(b.featured) - Number(a.featured) || a.position - b.position);
 
   const page = Math.max(1, Number(searchParams.strona ?? 1) || 1);
   const totalPages = Math.max(1, Math.ceil(sorted.length / PER_PAGE));
   const pageItems = sorted.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-
-  const buildPageHref = (p: number) => {
-    const next = new URLSearchParams(
-      Object.entries(searchParams).filter(([, v]) => v) as [string, string][]
-    );
-    next.set('strona', String(p));
-    return `/konie?${next.toString()}`;
-  };
 
   return (
     <>
@@ -72,15 +39,16 @@ export default async function HorsesPage({
         crumbs={[{ name: 'Konie', path: '/konie' }]}
       />
 
-      <HorseFilters breeds={breeds} disciplines={disciplines} total={sorted.length} />
-
       <section className="bg-ivory py-section">
         <div className="shell">
+          <div className="mb-8 flex flex-wrap items-center gap-2">
+            <span className="chip !border-brass/40 !text-brass-deep">Liczba koni: {sorted.length}</span>
+          </div>
           {pageItems.length === 0 ? (
             <EmptyState
-              title="Brak koni spełniających kryteria"
-              message="Zmień lub wyczyść filtry, albo skontaktuj się z nami — chętnie pomożemy dobrać konia."
-              action={{ label: 'Wyczyść filtry', href: '/konie' }}
+              title="Brak koni w katalogu"
+              message="Skontaktuj się z nami — chętnie pomożemy dobrać konia."
+              action={{ label: 'Kontakt', href: '/kontakt' }}
             />
           ) : (
             <>
@@ -97,7 +65,7 @@ export default async function HorsesPage({
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
                     <Link
                       key={p}
-                      href={buildPageHref(p)}
+                      href={p === 1 ? '/konie' : `/konie?strona=${p}`}
                       aria-current={p === page ? 'page' : undefined}
                       className={
                         p === page

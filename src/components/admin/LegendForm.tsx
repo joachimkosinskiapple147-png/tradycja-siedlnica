@@ -9,6 +9,9 @@ import { slugify } from '@/lib/utils';
 import { saveLegend } from '@/actions/team';
 import { SubmitButton } from '@/components/site/FormBits';
 import SingleImageField from '@/components/admin/SingleImageField';
+import ImageUploader, { type ImageRow } from '@/components/admin/ImageUploader';
+import VideoEmbed from '@/components/site/VideoEmbed';
+import { extractYouTubeId } from '@/lib/youtube';
 
 const inputCls =
   'w-full border border-navy/20 bg-white px-3 py-2.5 text-sm text-navy outline-none focus:border-brass';
@@ -31,6 +34,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+type VidRow = { youtube_id: string; input: string; title: string; publish: boolean };
+
 export default function LegendForm({ legend }: { legend?: Legend }) {
   const [state, action] = useFormState(saveLegend, { ok: false, message: '' });
   const router = useRouter();
@@ -42,12 +47,36 @@ export default function LegendForm({ legend }: { legend?: Legend }) {
   const [slug, setSlug] = useState(legend?.slug ?? '');
   const [slugTouched, setSlugTouched] = useState(Boolean(legend?.slug));
   const [image, setImage] = useState({ url: legend?.image.url ?? '', alt: legend?.image.alt ?? '' });
+  const [gallery, setGallery] = useState<ImageRow[]>(
+    legend?.gallery.map((g) => ({ url: g.url, alt: g.alt ?? '', caption: '' })) ?? []
+  );
+  const [videos, setVideos] = useState<VidRow[]>(
+    (legend?.videos ?? []).map((v) => ({ youtube_id: v.youtube_id, input: v.youtube_id, title: v.title ?? '', publish: v.publish })) ?? []
+  );
+
+  const updateVideoInput = (i: number, input: string) => {
+    const id = extractYouTubeId(input) ?? '';
+    setVideos(videos.map((r, k) => (k === i ? { ...r, input, youtube_id: id } : r)));
+  };
 
   return (
     <form action={action} className="space-y-6 pb-24">
       {legend?.id && <input type="hidden" name="id" value={legend.id} />}
       <input type="hidden" name="image_url" value={image.url} />
       <input type="hidden" name="image_alt" value={image.alt} />
+      {gallery.map((img, i) => (
+        <span key={i}>
+          <input type="hidden" name="gallery_url" value={img.url} />
+          <input type="hidden" name="gallery_alt" value={img.alt} />
+        </span>
+      ))}
+      {videos.map((v, i) => (
+        <span key={i}>
+          <input type="hidden" name="video_id" value={v.youtube_id} />
+          <input type="hidden" name="video_title" value={v.title} />
+          <input type="hidden" name="video_publish" value={v.publish ? 'true' : 'false'} />
+        </span>
+      ))}
 
       {state.message && (
         <p className={`border px-4 py-3 text-sm ${state.ok ? 'border-forest/40 bg-forest/5 text-forest' : 'border-red-300 bg-red-50 text-red-700'}`}>
@@ -102,7 +131,7 @@ export default function LegendForm({ legend }: { legend?: Legend }) {
             </L>
           </Section>
 
-          <Section title="Zdjęcie">
+          <Section title="Zdjęcie główne">
             <SingleImageField
               label="Zdjęcie legendy"
               url={image.url}
@@ -111,6 +140,70 @@ export default function LegendForm({ legend }: { legend?: Legend }) {
               onAltChange={(alt) => setImage((c) => ({ ...c, alt }))}
               folder={`legends/${slug || 'nowa'}`}
             />
+          </Section>
+
+          <Section title="Zdjęcia">
+            <p className="text-[0.8rem] text-charcoal/60">
+              Dodatkowe zdjęcia legendy. Pierwsze zdjęcie na liście jest zdjęciem głównym galerii.
+            </p>
+            <ImageUploader images={gallery} onChange={setGallery} folder={`legends/${slug || 'nowa'}`} />
+          </Section>
+
+          <Section title="Filmy z YouTube">
+            <p className="text-[0.8rem] text-charcoal/60">
+              Wklej dowolny link YouTube — ID filmu zostanie rozpoznane automatycznie.
+            </p>
+            <div className="space-y-4">
+              {videos.map((v, i) => (
+                <div key={i} className="border border-navy/12 bg-cream p-4">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <L label="Link lub ID filmu *">
+                      <input
+                        value={v.input}
+                        onChange={(e) => updateVideoInput(i, e.target.value)}
+                        placeholder="https://youtu.be/..."
+                        className={inputCls}
+                      />
+                      {v.input && !v.youtube_id && (
+                        <span className="mt-1 block text-[0.72rem] text-red-600">Nie rozpoznano ID filmu — sprawdź link.</span>
+                      )}
+                    </L>
+                    <L label="Tytuł *">
+                      <input
+                        value={v.title}
+                        onChange={(e) => setVideos(videos.map((r, k) => (k === i ? { ...r, title: e.target.value } : r)))}
+                        placeholder="np. Hetman — przejazd konkursowy"
+                        className={inputCls}
+                      />
+                    </L>
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                    <label className="flex items-center gap-2 text-sm text-charcoal/80">
+                      <input
+                        type="checkbox"
+                        checked={v.publish}
+                        onChange={(e) => setVideos(videos.map((r, k) => (k === i ? { ...r, publish: e.target.checked } : r)))}
+                        className="h-4 w-4 accent-forest"
+                      />
+                      Widoczny publicznie
+                    </label>
+                    <button type="button" onClick={() => setVideos(videos.filter((_, k) => k !== i))} className="rounded-sm border border-red-300 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50">Usuń</button>
+                  </div>
+                  {v.youtube_id && (
+                    <div className="mt-4 max-w-sm">
+                      <VideoEmbed video={{ id: v.youtube_id, youtube_id: v.youtube_id, title: v.title || 'Podgląd', publish: true, position: i }} />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setVideos([...videos, { youtube_id: '', input: '', title: '', publish: true }])}
+              className="btn-ghost"
+            >
+              + Dodaj film
+            </button>
           </Section>
         </div>
 

@@ -663,6 +663,50 @@ export async function getFeaturedRiders(limit = 4): Promise<Rider[]> {
 }
 
 // ── STANÓWKA (ogiery kryjące) ──
+function parseGalleryImages(raw: unknown, seedAlt: string): Stallion['gallery'] {
+  const arr = Array.isArray(raw)
+    ? raw
+    : typeof raw === 'string' && raw.trim()
+      ? (() => { try { const p = JSON.parse(raw); return Array.isArray(p) ? p : []; } catch { return []; } })()
+      : [];
+  return arr
+    .map((g: any, i: number) => ({
+      id: g.id ?? `gallery-${i}`,
+      url: g.url ?? '',
+      thumb: g.thumb ?? undefined,
+      alt: g.alt ?? seedAlt,
+      caption: g.caption ?? undefined,
+      position: g.position ?? i,
+      is_cover: g.is_cover ?? false,
+    }))
+    .filter((g: any) => g.url);
+}
+
+function parseTeamVideos(raw: unknown): Stallion['videos'] {
+  if (!Array.isArray(raw)) {
+    if (typeof raw === 'string' && raw.trim()) {
+      try {
+        const p = JSON.parse(raw);
+        if (!Array.isArray(p)) return [];
+        raw = p;
+      } catch { return []; }
+    } else {
+      return [];
+    }
+  }
+  return (raw as any[])
+    .map((v: any, i: number) => ({
+      id: v.id ?? `video-${i}`,
+      youtube_id: v.youtube_id ?? v.id ?? '',
+      title: v.title ?? '',
+      description: v.description ?? undefined,
+      category: v.category ?? undefined,
+      publish: v.publish ?? true,
+      position: v.position ?? i,
+    }))
+    .filter((v: any) => v.youtube_id);
+}
+
 function mapStallionRow(row: any): Stallion {
   return {
     id: row.id,
@@ -674,9 +718,20 @@ function mapStallionRow(row: any): Stallion {
     color: row.color ?? undefined,
     height_cm: row.height_cm ?? undefined,
     pedigree:
-      row.sire || row.dam || row.pedigree_notes
-        ? { sire: row.sire ?? undefined, dam: row.dam ?? undefined, notes: row.pedigree_notes ?? undefined }
-        : undefined,
+      row.sire || row.dam || row.damsire || row.sire_line || row.dam_line || row.pedigree_notes
+        ? {
+            sire: row.sire ?? undefined,
+            dam: row.dam ?? undefined,
+            damsire: row.damsire ?? undefined,
+            sire_line: row.sire_line ?? undefined,
+            dam_line: row.dam_line ?? undefined,
+            notes: row.pedigree_notes ?? undefined,
+            image_url: row.pedigree_image_url ?? undefined,
+            image_alt: row.pedigree_image_alt ?? undefined,
+          }
+        : row.pedigree_image_url
+          ? { image_url: row.pedigree_image_url, image_alt: row.pedigree_image_alt ?? undefined }
+          : undefined,
     description: row.description ?? undefined,
     achievements: row.achievements ?? undefined,
     covering_price: row.covering_price ?? undefined,
@@ -686,8 +741,8 @@ function mapStallionRow(row: any): Stallion {
     image: row.image_url
       ? { id: `${row.id}-img`, url: row.image_url, alt: row.image_alt ?? row.name, position: 0 }
       : { id: `${row.id}-img`, url: '/images/full/hero.webp', alt: row.name, position: 0 },
-    gallery: [],
-    videos: [],
+    gallery: parseGalleryImages(row.gallery ?? row.gallery_json, row.name),
+    videos: parseTeamVideos(row.videos),
     featured: row.featured ?? false,
     position: row.position ?? 0,
     publish: row.publish ?? 'szkic',
@@ -740,7 +795,8 @@ function mapLegendRow(row: any): Legend {
     image: row.image_url
       ? { id: `${row.id}-img`, url: row.image_url, alt: row.image_alt ?? row.name, position: 0 }
       : { id: `${row.id}-img`, url: '/images/full/hero.webp', alt: row.name, position: 0 },
-    gallery: [],
+    gallery: parseGalleryImages(row.gallery ?? row.gallery_json, row.name),
+    videos: parseTeamVideos(row.videos),
     featured: row.featured ?? false,
     position: row.position ?? 0,
     publish: row.publish ?? 'opublikowany',

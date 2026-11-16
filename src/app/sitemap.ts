@@ -1,18 +1,20 @@
 import type { MetadataRoute } from 'next';
 import { SITE } from '@/lib/constants';
-import { getHorses, getEvents, getAlbums, getRiders, getStallions, getLegends, getOffers } from '@/lib/data/queries';
+import { getHorses, getEvents, getAlbums, getRiders, getStallions, getLegends, getOffers, getSiteSettings } from '@/lib/data/queries';
 
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [horses, events, albums, riders, stallions, legends, offers] = await Promise.all([getHorses(), getEvents(), getAlbums(), getRiders(), getStallions(), getLegends(), getOffers()]);
+  const [horses, events, albums, riders, stallions, legends, offers, settings] = await Promise.all([getHorses(), getEvents(), getAlbums(), getRiders(), getStallions(), getLegends(), getOffers(), getSiteSettings()]);
 
   const staticRoutes = [
     '',
     '/nasza-stajnia',
     '/konie',
-    '/galeria',
-    '/wydarzenia',
+    '/na-sprzedaz',
+    ...(settings.show_success ? ['/sukcesy'] : []),
+    ...(settings.show_gallery ? ['/galeria'] : []),
+    ...(settings.show_events ? ['/wydarzenia'] : []),
     '/oferta',
     '/jezdcy',
     '/stanowka',
@@ -33,19 +35,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  const eventRoutes = events.map((e) => ({
+  const eventRoutes = settings.show_events ? events.map((e) => ({
     url: `${SITE.url}/wydarzenia/${e.slug}`,
     lastModified: new Date(e.date),
     changeFrequency: 'monthly' as const,
     priority: 0.5,
-  }));
+  })) : [];
 
-  const albumRoutes = albums.map((a) => ({
+  const albumRoutes = settings.show_gallery ? albums.map((a) => ({
     url: `${SITE.url}/galeria/${a.slug}`,
     lastModified: a.date ? new Date(a.date) : new Date(),
     changeFrequency: 'monthly' as const,
     priority: 0.4,
-  }));
+  })) : [];
 
   const riderRoutes = riders.map((r) => ({ url: `${SITE.url}/jezdcy/${r.slug}`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 }));
   const stallionRoutes = stallions.map((s) => ({ url: `${SITE.url}/stanowka/${s.slug}`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 }));

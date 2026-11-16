@@ -15,6 +15,7 @@ import VideoEmbed from '@/components/site/VideoEmbed';
 import InquiryForm from '@/components/site/InquiryForm';
 import HorseCard from '@/components/site/HorseCard';
 import Reveal from '@/components/ui/Reveal';
+import { Ornament } from '@/components/ui/Primitives';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,7 +67,6 @@ export default async function HorsePage({ params }: { params: { slug: string } }
   ];
 
   const specs = [
-    { label: 'Nazwa rodowodowa', value: horse.full_name },
     { label: 'Rok urodzenia', value: horse.birth_year },
     { label: 'Data urodzenia', value: horse.birth_date ? formatDatePl(horse.birth_date) : undefined },
     { label: 'Wiek', value: ageFromYear(horse.birth_year) ?? undefined },
@@ -117,31 +117,34 @@ export default async function HorsePage({ params }: { params: { slug: string } }
       <section className="bg-ivory py-section">
         <div className="shell grid gap-5 lg:grid-cols-[1fr_360px]">
           <div className="space-y-5">
-            <div className="card-app animate-rise overflow-hidden">
+            <div className="card-app animate-rise overflow-hidden !rounded-3xl">
               <HorseGallery images={horse.images} name={horse.name} />
             </div>
             {horse.description && (
-              <div className="card-app animate-rise p-5 sm:p-6">
+              <div className="card-app animate-rise !rounded-3xl p-5 sm:p-6">
                 <span className="eyebrow">O koniu</span>
-                <p className="prose-lux mt-3 whitespace-pre-line">{horse.description}</p>
+                <p className="prose-lux mt-3 whitespace-pre-line font-medium !text-navy/90">{horse.description}</p>
                 {horse.achievements && (
-                  <p className="mt-4 rounded-2xl border border-brass/30 bg-brass/8 p-4 text-[0.9rem] font-semibold text-brass-deep">🏆 {horse.achievements}</p>
+                  <div className="mt-4 rounded-3xl border border-brass/30 bg-brass/8 p-4">
+                    <Ornament />
+                    <p className="mt-2 font-display text-[1.02rem] font-bold leading-snug text-brass-deep">{horse.achievements}</p>
+                  </div>
                 )}
               </div>
             )}
             {horse.pedigree && (horse.pedigree.sire || horse.pedigree.dam || horse.pedigree.notes) && (
-              <div className="card-app animate-rise p-5 sm:p-6">
+              <div className="card-app animate-rise !rounded-3xl p-5 sm:p-6">
                 <span className="eyebrow">Rodzice · hodowla</span>
-                <h2 className="mt-2 font-display text-2xl font-semibold text-navy">Rodowód</h2>
+                <h2 className="mt-2 font-display text-2xl font-bold text-navy">Rodowód</h2>
                 <div className="mt-3"><PedigreeDisplay pedigree={horse.pedigree} /></div>
               </div>
             )}
           </div>
 
           <aside className="space-y-4">
-            <div className="card-app animate-rise p-5 lg:sticky lg:top-24">
-              <h2 className="font-display text-xl font-semibold text-navy">Profil</h2>
-              <dl className="mt-3">
+            <div className="card-app animate-rise !rounded-3xl p-5 lg:sticky lg:top-24">
+              <h2 className="font-display text-xl font-bold text-navy">Profil</h2>
+              <dl className="mt-3 font-medium">
                 {specs.map((s) => (<Spec key={s.label} label={s.label} value={s.value} />))}
               </dl>
               <div className="mt-4 space-y-2">

@@ -31,7 +31,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 const SECTION_LABEL: Record<HomeSection['key'], string> = {
   hero: 'Hero (nagłówek startowy)',
   intro: 'Wstęp + statystyki',
-  horses: 'Konie na sprzedaż',
+  horses: 'Konie sportowe',
+  riders: 'Jeźdźcy',
+  legends: 'Legendy',
+  stallions: 'Stanówka',
+  success: 'Sukcesy',
   about: 'O stajni',
   offers: 'Oferta',
   events: 'Wydarzenia',

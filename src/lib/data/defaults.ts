@@ -41,6 +41,10 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
     { key: 'hero', visible: true },
     { key: 'intro', visible: true },
     { key: 'horses', visible: true },
+    { key: 'riders', visible: true },
+    { key: 'legends', visible: true },
+    { key: 'stallions', visible: true },
+    { key: 'success', visible: false },
     { key: 'about', visible: true },
     { key: 'offers', visible: true },
     { key: 'events', visible: false },
@@ -75,6 +79,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   seo_description: SITE.description,
   footer_text:
     'Hodowla, trening i sprzedaż koni sportowych. Ponad 35 lat doświadczenia i szacunku do każdego konia.',
+  show_gallery: false,
+  show_events: false,
+  show_success: false,
 };
 
 export function mergeHomeContent(partial: Partial<HomeContent> | null | undefined): HomeContent {
@@ -96,6 +103,9 @@ export function mergeSiteSettings(partial: Partial<SiteSettings> | null | undefi
     ...DEFAULT_SITE_SETTINGS,
     ...partial,
     hours: partial.hours?.length ? partial.hours : DEFAULT_SITE_SETTINGS.hours,
+    show_gallery: partial.show_gallery ?? false,
+    show_events: partial.show_events ?? false,
+    show_success: partial.show_success ?? false,
   };
 }
 

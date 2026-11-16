@@ -163,6 +163,9 @@ export async function saveSiteSettings(_prev: ActionResult, fd: FormData): Promi
     seo_title: str(fd, 'seo_title'),
     seo_description: str(fd, 'seo_description'),
     footer_text: str(fd, 'footer_text'),
+    show_gallery: fd.get('show_gallery') === 'on',
+    show_events: fd.get('show_events') === 'on',
+    show_success: fd.get('show_success') === 'on',
   };
 
   try {

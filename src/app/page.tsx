@@ -3,7 +3,7 @@ import Image from 'next/image';
 import {
   getAlbums, getFeaturedHorses, getHomeContent, getHorseBySlug, getHorses,
   getOffers, getSiteSettings, getUpcomingEvents, getPastEvents,
-  getFeaturedRiders, getStallions, getLegends,
+  getFeaturedRiders, getStallions, getLegends, getTimeline,
 } from '@/lib/data/queries';
 import { STANOWKA_INFO } from '@/lib/data/stallions';
 import Reveal from '@/components/ui/Reveal';
@@ -12,16 +12,16 @@ import HorseCard from '@/components/site/HorseCard';
 import RiderCard from '@/components/site/RiderCard';
 import StallionCard from '@/components/site/StallionCard';
 import LegendCard from '@/components/site/LegendCard';
-import { EventCard, OfferCard, GalleryAlbumCard } from '@/components/site/Cards';
+import { EventCard, OfferCard, GalleryAlbumCard, Timeline } from '@/components/site/Cards';
 import VideoEmbed from '@/components/site/VideoEmbed';
 import type { EventItem, Album } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [content, settings, offers, upcoming, past, albums, allHorses, riders, stallions, legends] = await Promise.all([
+  const [content, settings, offers, upcoming, past, albums, allHorses, riders, stallions, legends, timeline] = await Promise.all([
     getHomeContent(), getSiteSettings(), getOffers(), getUpcomingEvents(), getPastEvents(), getAlbums(), getHorses(),
-    getFeaturedRiders(4), getStallions(), getLegends(),
+    getFeaturedRiders(4), getStallions(), getLegends(), getTimeline(),
   ]);
 
   const featured = await getFeaturedHorses(3, content.featured_horse_ids);
@@ -66,7 +66,7 @@ export default async function HomePage() {
         <div className="shell">
           <Reveal>
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <SectionHeader eyebrow="Wybrane konie" title="Konie" index="01" />
+              <SectionHeader eyebrow="Wybrane konie" title="Konie sportowe" index="01" />
               <div className="flex flex-wrap gap-2">
                 <Link href="/konie" className="btn-ghost !py-2.5">Wszystkie</Link>
                 <Link href="/stanowka" className="btn-brass !py-2.5">Stanówka →</Link>
@@ -75,6 +75,75 @@ export default async function HomePage() {
           </Reveal>
           <div className="mt-7 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {featured.map((h, i) => (<Reveal key={h.id} delay={i * 70}><HorseCard horse={h} priority={i === 0} /></Reveal>))}
+          </div>
+        </div>
+      </section>
+    ),
+    riders: riders.length > 0 && (
+      <section key="riders" className="bg-ivory py-section">
+        <div className="shell">
+          <Reveal>
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <SectionHeader eyebrow="Ludzie stajni" title="Jeźdźcy" index="04" intro="Trenerzy i zawodnicy, którzy przygotowują nasze konie." />
+              <Link href="/jezdcy" className="btn-ghost self-start !py-2.5 md:self-auto">Wszyscy jeźdźcy</Link>
+            </div>
+          </Reveal>
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+            {riders.map((r, i) => (<Reveal key={r.id} delay={(i % 4) * 70}><RiderCard rider={r} /></Reveal>))}
+          </div>
+        </div>
+      </section>
+    ),
+    legends: legends.length > 0 && (
+      <section key="legends" className="bg-cream py-section">
+        <div className="shell">
+          <Reveal>
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <SectionHeader eyebrow="Wyhodowane u nas" title="Nasze legendy" index="05" intro="Konie z naszej hodowli, dziś w sporcie i hodowli." />
+              <Link href="/legendy" className="btn-ghost self-start !py-2.5 md:self-auto">Wszystkie legendy</Link>
+            </div>
+          </Reveal>
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+            {legends.slice(0, 3).map((l, i) => (<Reveal key={l.id} delay={(i % 3) * 70}><LegendCard legend={l} /></Reveal>))}
+          </div>
+        </div>
+      </section>
+    ),
+    stallions: (
+      <section key="stallions" className="bg-navy py-section text-ivory">
+        <div className="shell">
+          <Reveal>
+            <div className="card-app !border-ivory/15 !bg-ivory/5 flex flex-col gap-4 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <span className="eyebrow !text-brass-soft">Hodowla · krycie</span>
+                <h2 className="mt-2 font-display text-display-sm font-semibold !text-ivory">{STANOWKA_INFO.title}{stallions.length > 0 ? ` — ${stallions.length} ogiery` : ''}</h2>
+                <p className="mt-2 max-w-xl text-[0.92rem] font-medium text-ivory/75">{STANOWKA_INFO.intro}</p>
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-2">
+                <Link href="/stanowka" className="btn-brass">Ogiery →</Link>
+                <a href="tel:+48881293333" className="btn-ghost-light">Zadzwoń</a>
+              </div>
+            </div>
+          </Reveal>
+          {stallions.length > 0 && (
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+            {stallions.slice(0, 3).map((s, i) => (<Reveal key={s.id} delay={(i % 3) * 70}><StallionCard stallion={s} /></Reveal>))}
+          </div>
+          )}
+        </div>
+      </section>
+    ),
+    success: settings.show_success && timeline.length > 0 && (
+      <section key="success" className="bg-ivory py-section">
+        <div className="shell">
+          <Reveal>
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <SectionHeader eyebrow="Nasze wyniki" title="Sukcesy" intro="Medale, finały i wychowankowie naszej hodowli." />
+              <Link href="/sukcesy" className="btn-ghost self-start !py-2.5 md:self-auto">Wszystkie sukcesy</Link>
+            </div>
+          </Reveal>
+          <div className="mt-10">
+            <Timeline entries={timeline.slice(0, 6)} />
           </div>
         </div>
       </section>
@@ -114,7 +183,7 @@ export default async function HomePage() {
         </div>
       </section>
     ),
-    events: events.length > 0 && (
+    events: settings.show_events && events.length > 0 && (
       <section key="events" className="bg-cream py-section">
         <div className="shell">
           <Reveal>
@@ -129,7 +198,7 @@ export default async function HomePage() {
         </div>
       </section>
     ),
-    gallery: galleryAlbums.length > 0 && (
+    gallery: settings.show_gallery && galleryAlbums.length > 0 && (
       <section key="gallery" className="bg-ivory py-section">
         <div className="shell">
           <Reveal>
@@ -185,7 +254,7 @@ export default async function HomePage() {
           <div className="absolute inset-0 bg-photo-scrim" aria-hidden="true" />
           <div className="shell-wide relative z-10 w-full pb-16 pt-[100px] text-ivory">
             <div className="max-w-2xl animate-fade-in">
-              <span className="hero-badge animate-float"><span className="dot" />Hodowla koni sportowych · od 1989</span>
+              <span className="hero-badge animate-float"><span className="dot" />Stajnia sportowa · hodowla i trening</span>
               <span className="eyebrow mt-4 !text-brass-soft">{content.hero_eyebrow}</span>
               <h1 className="mt-4 text-balance font-display text-display-xl font-semibold !text-ivory text-shadow-hero">{content.hero_heading}</h1>
               <p className="prose-lux mt-4 max-w-xl !text-ivory/90 text-shadow-hero">{content.hero_description}</p>
@@ -208,64 +277,6 @@ export default async function HomePage() {
       )}
 
       {order.map((key) => sectionRenderers[key] ?? null)}
-
-      {/* JEŹDŹCY teaser */}
-      {riders.length > 0 && (
-      <section className="bg-ivory py-section">
-        <div className="shell">
-          <Reveal>
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <SectionHeader eyebrow="Ludzie stajni" title="Jeźdźcy" index="04" intro="Trenerzy i zawodnicy, którzy przygotowują nasze konie." />
-              <Link href="/jezdcy" className="btn-ghost self-start !py-2.5 md:self-auto">Wszyscy jeźdźcy</Link>
-            </div>
-          </Reveal>
-          <div className="mt-7 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-            {riders.map((r, i) => (<Reveal key={r.id} delay={(i % 4) * 70}><RiderCard rider={r} /></Reveal>))}
-          </div>
-        </div>
-      </section>
-      )}
-
-      {/* LEGENDY teaser */}
-      {legends.length > 0 && (
-      <section className="bg-cream py-section">
-        <div className="shell">
-          <Reveal>
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <SectionHeader eyebrow="Wyhodowane u nas" title="Nasze legendy" index="05" intro="Konie z naszej hodowli, dziś w sporcie i hodowli." />
-              <Link href="/legendy" className="btn-ghost self-start !py-2.5 md:self-auto">Wszystkie legendy</Link>
-            </div>
-          </Reveal>
-          <div className="mt-7 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-            {legends.slice(0, 3).map((l, i) => (<Reveal key={l.id} delay={(i % 3) * 70}><LegendCard legend={l} /></Reveal>))}
-          </div>
-        </div>
-      </section>
-      )}
-
-      {/* STANÓWKA teaser */}
-      <section className="bg-navy py-section text-ivory">
-        <div className="shell">
-          <Reveal>
-            <div className="card-app !border-ivory/15 !bg-ivory/5 flex flex-col gap-4 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
-              <div>
-                <span className="eyebrow !text-brass-soft">Hodowla · krycie</span>
-                <h2 className="mt-2 font-display text-display-sm font-semibold !text-ivory">{STANOWKA_INFO.title}{stallions.length > 0 ? ` — ${stallions.length} ogiery` : ''}</h2>
-                <p className="mt-2 max-w-xl text-[0.92rem] font-medium text-ivory/75">{STANOWKA_INFO.intro}</p>
-              </div>
-              <div className="flex shrink-0 flex-wrap gap-2">
-                <Link href="/stanowka" className="btn-brass">Ogiery →</Link>
-                <a href="tel:+48881293333" className="btn-ghost-light">Zadzwoń</a>
-              </div>
-            </div>
-          </Reveal>
-          {stallions.length > 0 && (
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-            {stallions.slice(0, 3).map((s, i) => (<Reveal key={s.id} delay={(i % 3) * 70}><StallionCard stallion={s} /></Reveal>))}
-          </div>
-          )}
-        </div>
-      </section>
     </>
   );
 }

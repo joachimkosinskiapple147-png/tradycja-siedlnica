@@ -52,7 +52,6 @@ export async function saveHorse(_prev: ActionResult, fd: FormData): Promise<Acti
   const horseRow = {
     name,
     slug,
-    full_name: str(fd, 'full_name') || null,
     status: str(fd, 'status') || 'na_sprzedaz',
     publish: str(fd, 'publish') || 'szkic',
     featured: fd.get('featured') === 'on',

@@ -38,6 +38,8 @@ export interface Pedigree {
   sire_line?: string; // opis linii ojca
   dam_line?: string; // opis linii matki
   notes?: string;
+  image_url?: string; // zdjęcie drzewa genealogicznego
+  image_alt?: string;
 }
 
 export interface Horse {
@@ -142,6 +144,10 @@ export interface HomeSection {
     | 'hero'
     | 'intro'
     | 'horses'
+    | 'riders'
+    | 'legends'
+    | 'stallions'
+    | 'success'
     | 'about'
     | 'offers'
     | 'events'
@@ -201,6 +207,9 @@ export interface SiteSettings {
   seo_title: string;
   seo_description: string;
   footer_text: string;
+  show_gallery: boolean;
+  show_events: boolean;
+  show_success: boolean;
 }
 
 export interface ContactMessage {
@@ -273,6 +282,7 @@ export interface Legend {
   story?: string;
   image: HorseImage;
   gallery: HorseImage[];
+  videos?: HorseVideo[];
   featured: boolean;
   position: number;
   publish: PublishStatus;

@@ -2,10 +2,25 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { NAV } from '@/lib/constants';
+import { NAV, GALLERY_NAV, EVENTS_NAV } from '@/lib/constants';
 import { cn } from '@/lib/utils';
+import type { NavVisibility } from './Header';
 
-export default function MobileNav({ open, onClose, phone, phoneHref }: { open: boolean; onClose: () => void; phone: string; phoneHref: string }) {
+function visibleNav(visibility?: NavVisibility) {
+  const base = NAV.filter((item) => {
+    if (item.href === '/sukcesy' && !visibility?.showSuccess) return false;
+    return true;
+  });
+  const extra = [
+    ...(visibility?.showGallery ? [GALLERY_NAV] : []),
+    ...(visibility?.showEvents ? [EVENTS_NAV] : []),
+  ];
+  const offerIdx = base.findIndex((i) => i.href === '/oferta');
+  if (!extra.length || offerIdx === -1) return [...base, ...extra];
+  return [...base.slice(0, offerIdx), ...extra, ...base.slice(offerIdx)];
+}
+
+export default function MobileNav({ open, onClose, phone, phoneHref, visibility }: { open: boolean; onClose: () => void; phone: string; phoneHref: string; visibility?: NavVisibility }) {
   useEffect(() => {
     if (open) {
       document.body.style.overflow = 'hidden';
@@ -32,7 +47,7 @@ export default function MobileNav({ open, onClose, phone, phoneHref }: { open: b
         </div>
         <nav aria-label="Menu mobilne" className="flex-1 overflow-y-auto px-5 py-4">
           <ul className="space-y-1">
-            {NAV.map((item, i) => (
+            {visibleNav(visibility).map((item, i) => (
               <li key={item.href}>
                 <Link href={item.href} onClick={onClose}
                   className={cn('flex items-center gap-3 rounded-2xl px-3 py-3 font-display text-[1.35rem] font-medium transition-colors',

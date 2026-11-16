@@ -114,20 +114,15 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Section title="Podstawowe informacje">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <L label="Imię *">
-                <input
-                  name="name"
-                  required
-                  defaultValue={horse?.name}
-                  onChange={(e) => !slugTouched && setSlug(slugify(e.target.value))}
-                  className={inputCls}
-                />
-              </L>
-              <L label="Nazwa rodowodowa">
-                <input name="full_name" defaultValue={horse?.full_name ?? ''} className={inputCls} />
-              </L>
-            </div>
+            <L label="Imię *">
+              <input
+                name="name"
+                required
+                defaultValue={horse?.name}
+                onChange={(e) => !slugTouched && setSlug(slugify(e.target.value))}
+                className={inputCls}
+              />
+            </L>
             <L label="Adres URL (slug)">
               <input
                 name="slug"
@@ -165,8 +160,8 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
               <L label="Maść">
                 <input name="color" defaultValue={horse?.color ?? ''} className={inputCls} />
               </L>
-              <L label="Wzrost (cm)">
-                <input name="height_cm" type="number" defaultValue={horse?.height_cm ?? ''} className={inputCls} />
+              <L label="Wzrost w kłębie (cm)">
+                <input name="height_cm" type="number" defaultValue={horse?.height_cm ?? ''} placeholder="np. 168" className={inputCls} />
               </L>
               <L label="Pochodzenie">
                 <input name="origin" defaultValue={horse?.origin ?? ''} className={inputCls} />

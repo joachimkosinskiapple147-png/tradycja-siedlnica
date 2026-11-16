@@ -3,12 +3,32 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { NAV } from '@/lib/constants';
+import { NAV, GALLERY_NAV, EVENTS_NAV } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import Logo from './Logo';
 import MobileNav from './MobileNav';
 
-export default function Header({ phone, phoneHref }: { phone: string; phoneHref: string }) {
+export interface NavVisibility {
+  showGallery: boolean;
+  showEvents: boolean;
+  showSuccess: boolean;
+}
+
+function visibleNav(visibility?: NavVisibility) {
+  const base = NAV.filter((item) => {
+    if (item.href === '/sukcesy' && !visibility?.showSuccess) return false;
+    return true;
+  });
+  const extra = [
+    ...(visibility?.showGallery ? [GALLERY_NAV] : []),
+    ...(visibility?.showEvents ? [EVENTS_NAV] : []),
+  ];
+  const offerIdx = base.findIndex((i) => i.href === '/oferta');
+  if (!extra.length || offerIdx === -1) return [...base, ...extra];
+  return [...base.slice(0, offerIdx), ...extra, ...base.slice(offerIdx)];
+}
+
+export default function Header({ phone, phoneHref, visibility }: { phone: string; phoneHref: string; visibility?: NavVisibility }) {
   const [hidden, setHidden] = useState(false);
   const [progress, setProgress] = useState(0);
   const [open, setOpen] = useState(false);
@@ -44,7 +64,7 @@ export default function Header({ phone, phoneHref }: { phone: string; phoneHref:
           </Link>
 
           <nav aria-label="Główne" className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 lg:flex">
-            {NAV.slice(1).filter((item) => item.label !== 'Konie' && item.label !== 'Stanówka').map((item) => {
+            {visibleNav(visibility).slice(1).filter((item) => item.label !== 'Konie' && item.label !== 'Stanówka').map((item) => {
               const active = pathname === item.href || (item.href !== '/' && pathname?.startsWith(item.href));
               return (
                 <Link
@@ -93,7 +113,7 @@ export default function Header({ phone, phoneHref }: { phone: string; phoneHref:
         <span className="scroll-progress" style={{ width: `${Math.round(progress * 100)}%` }} aria-hidden="true" />
       </header>
 
-      <MobileNav open={open} onClose={() => setOpen(false)} phone={phone} phoneHref={phoneHref} />
+      <MobileNav open={open} onClose={() => setOpen(false)} phone={phone} phoneHref={phoneHref} visibility={visibility} />
     </>
   );
 }

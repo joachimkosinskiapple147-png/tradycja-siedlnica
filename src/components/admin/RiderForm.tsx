@@ -100,8 +100,11 @@ export default function RiderForm({ rider, horseOptions }: { rider?: Rider; hors
           </Section>
 
           <Section title="Zdjęcie">
+            <p className="text-[0.8rem] text-charcoal/60">
+              Zdjęcie profilowe — najlepiej pionowe, proporcje ok. 3:4.
+            </p>
             <SingleImageField
-              label="Zdjęcie jeźdźca"
+              label="Zdjęcie profilowe"
               url={image.url}
               alt={image.alt}
               onUrlChange={(url) => setImage((c) => ({ ...c, url }))}

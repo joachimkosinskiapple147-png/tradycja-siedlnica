@@ -107,10 +107,33 @@ export async function saveStallion(_prev: ActionResult, fd: FormData): Promise<A
   if (name.length < 2) return { ok: false, message: 'Podaj imię ogiera.' };
   const slug = str(fd, 'slug') || slugify(name);
 
-  const row = {
+  const galleryUrls = fd.getAll('gallery_url').map(String).map((s) => s.trim()).filter(Boolean);
+  const galleryAlts = fd.getAll('gallery_alt').map(String);
+  const gallery = galleryUrls.map((url, i) => ({
+    id: `gallery-${i}`,
+    url,
+    alt: galleryAlts[i]?.trim() || name,
+    position: i,
+  }));
+
+  const vidIds = fd.getAll('video_id').map(String).map((s) => s.trim()).filter(Boolean);
+  const vidTitles = fd.getAll('video_title').map(String);
+  const vidDescs = fd.getAll('video_description').map(String);
+  const vidCats = fd.getAll('video_category').map(String);
+  const vidPubs = fd.getAll('video_publish').map(String);
+  const videos = vidIds.map((youtube_id, i) => ({
+    id: `video-${i}`,
+    youtube_id,
+    title: vidTitles[i]?.trim() || '',
+    description: vidDescs[i]?.trim() || undefined,
+    category: vidCats[i]?.trim() || undefined,
+    publish: vidPubs[i] !== 'false',
+    position: i,
+  }));
+
+  const baseRow = {
     name,
     slug,
-    full_name: str(fd, 'full_name') || null,
     breed: str(fd, 'breed') || null,
     birth_year: numOrNull(fd, 'birth_year'),
     color: str(fd, 'color') || null,
@@ -131,15 +154,43 @@ export async function saveStallion(_prev: ActionResult, fd: FormData): Promise<A
     publish: str(fd, 'publish') || 'szkic',
   };
 
-  let stallionId = id;
-  try {
+  // Nowe kolumny (gallery, videos, damsire, sire_line, dam_line,
+  // pedigree_image_*). Gdy migracja nie jest jeszcze zastosowana,
+  // zapis powtarzamy bez nich (fallback kompatybilny).
+  const extendedRow = {
+    ...baseRow,
+    gallery,
+    videos,
+    damsire: str(fd, 'damsire') || null,
+    sire_line: str(fd, 'sire_line') || null,
+    dam_line: str(fd, 'dam_line') || null,
+    pedigree_image_url: str(fd, 'pedigree_image_url') || null,
+    pedigree_image_alt: str(fd, 'pedigree_image_alt') || null,
+  };
+
+  async function persist(row: Record<string, unknown>): Promise<string | null> {
     if (id) {
       const { error } = await supabase.from('stallions').update(row).eq('id', id);
       if (error) throw error;
-    } else {
-      const { data, error } = await supabase.from('stallions').insert(row).select('id').single();
-      if (error) throw error;
-      stallionId = data.id;
+      return id;
+    }
+    const { data, error } = await supabase.from('stallions').insert(row).select('id').single();
+    if (error) throw error;
+    return data.id as string;
+  }
+
+  function isMissingColumn(e: unknown): boolean {
+    const msg = e instanceof Error ? e.message : String(e);
+    return /column|schema cache/i.test(msg);
+  }
+
+  let stallionId = id;
+  try {
+    try {
+      stallionId = await persist(extendedRow);
+    } catch (e) {
+      if (!isMissingColumn(e)) throw e;
+      stallionId = await persist(baseRow);
     }
   } catch (e) {
     console.error('[saveStallion]', e);
@@ -182,7 +233,31 @@ export async function saveLegend(_prev: ActionResult, fd: FormData): Promise<Act
   if (name.length < 2) return { ok: false, message: 'Podaj imię legendy.' };
   const slug = str(fd, 'slug') || slugify(name);
 
-  const row = {
+  const galleryUrls = fd.getAll('gallery_url').map(String).map((s) => s.trim()).filter(Boolean);
+  const galleryAlts = fd.getAll('gallery_alt').map(String);
+  const gallery = galleryUrls.map((url, i) => ({
+    id: `gallery-${i}`,
+    url,
+    alt: galleryAlts[i]?.trim() || name,
+    position: i,
+  }));
+
+  const vidIds = fd.getAll('video_id').map(String).map((s) => s.trim()).filter(Boolean);
+  const vidTitles = fd.getAll('video_title').map(String);
+  const vidDescs = fd.getAll('video_description').map(String);
+  const vidCats = fd.getAll('video_category').map(String);
+  const vidPubs = fd.getAll('video_publish').map(String);
+  const videos = vidIds.map((youtube_id, i) => ({
+    id: `video-${i}`,
+    youtube_id,
+    title: vidTitles[i]?.trim() || '',
+    description: vidDescs[i]?.trim() || undefined,
+    category: vidCats[i]?.trim() || undefined,
+    publish: vidPubs[i] !== 'false',
+    position: i,
+  }));
+
+  const baseRow = {
     name,
     slug,
     breed: str(fd, 'breed') || null,
@@ -199,15 +274,31 @@ export async function saveLegend(_prev: ActionResult, fd: FormData): Promise<Act
     publish: str(fd, 'publish') || 'opublikowany',
   };
 
-  let legendId = id;
-  try {
+  const extendedRow = { ...baseRow, gallery, videos };
+
+  async function persistLegend(row: Record<string, unknown>): Promise<string | null> {
     if (id) {
       const { error } = await supabase.from('legends').update(row).eq('id', id);
       if (error) throw error;
-    } else {
-      const { data, error } = await supabase.from('legends').insert(row).select('id').single();
-      if (error) throw error;
-      legendId = data.id;
+      return id;
+    }
+    const { data, error } = await supabase.from('legends').insert(row).select('id').single();
+    if (error) throw error;
+    return data.id as string;
+  }
+
+  function isLegendMissingColumn(e: unknown): boolean {
+    const msg = e instanceof Error ? e.message : String(e);
+    return /column|schema cache/i.test(msg);
+  }
+
+  let legendId = id;
+  try {
+    try {
+      legendId = await persistLegend(extendedRow);
+    } catch (e) {
+      if (!isLegendMissingColumn(e)) throw e;
+      legendId = await persistLegend(baseRow);
     }
   } catch (e) {
     console.error('[saveLegend]', e);

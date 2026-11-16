@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { NAV, SITE } from '@/lib/constants';
+import { NAV, GALLERY_NAV, EVENTS_NAV, SITE } from '@/lib/constants';
 import type { SiteSettings } from '@/lib/types';
 
 const SOCIAL_LABEL: Record<string, string> = {
@@ -8,6 +8,20 @@ const SOCIAL_LABEL: Record<string, string> = {
   social_instagram: 'Instagram',
   social_youtube: 'YouTube',
 };
+
+function visibleNav(settings: SiteSettings) {
+  const base = NAV.filter((item) => {
+    if (item.href === '/sukcesy' && !settings.show_success) return false;
+    return true;
+  });
+  const extra = [
+    ...(settings.show_gallery ? [GALLERY_NAV] : []),
+    ...(settings.show_events ? [EVENTS_NAV] : []),
+  ];
+  const offerIdx = base.findIndex((i) => i.href === '/oferta');
+  if (!extra.length || offerIdx === -1) return [...base, ...extra];
+  return [...base.slice(0, offerIdx), ...extra, ...base.slice(offerIdx)];
+}
 
 export default function Footer({ settings }: { settings: SiteSettings }) {
   const socialLinks = (['social_facebook', 'social_instagram', 'social_youtube'] as const)
@@ -39,7 +53,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
         <div className="md:col-span-3">
           <h2 className="text-[0.68rem] uppercase tracking-eyebrow text-brass-soft">Nawigacja</h2>
           <ul className="mt-5 space-y-2.5">
-            {NAV.map((item) => (
+            {visibleNav(settings).map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="link-underline text-ivory/80 hover:text-ivory">
                   {item.label}
