@@ -16,13 +16,11 @@ export default async function RidersPage() {
         crumbs={[{ name: 'Jeźdźcy', path: '/jezdcy' }]} />
       <section className="bg-ivory py-section">
         <div className="shell">
-          <div className="segment mb-6 w-fit">
-            <span className="on px-4 py-2">Wszyscy{riders.length > 0 ? ` · ${riders.length}` : ''}</span>
-            <a href="/konie">Konie</a>
-            <a href="/stanowka">Stanówka</a>
+          <div className="mb-8 flex flex-wrap items-center gap-2">
+            <span className="chip !border-brass/40 !text-brass-deep">Jeźdźcy · {riders.length === 0 ? 'zespół już wkrótce' : `${riders.length}`}</span>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
-            {riders.map((r, i) => (<Reveal key={r.id} delay={(i % 4) * 70}><RiderCard rider={r} /></Reveal>))}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-6">
+            {riders.map((r, i) => (<Reveal key={r.id} delay={(i % 4) * 90}><RiderCard rider={r} priority={i < 4} /></Reveal>))}
           </div>
           {riders.length === 0 && (
             <EmptyState

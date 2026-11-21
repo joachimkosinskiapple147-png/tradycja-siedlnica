@@ -1,12 +1,11 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { getRiders, getRiderBySlug, getHorses } from '@/lib/data/queries';
+import { getRiders, getRiderBySlug } from '@/lib/data/queries';
 import { isAdmin } from '@/lib/supabase/admin';
 import PreviewBanner from '@/components/admin/PreviewBanner';
 import { buildMetadata } from '@/lib/seo';
 import { Breadcrumbs } from '@/components/ui/Primitives';
-import HorseCard from '@/components/site/HorseCard';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,8 +31,6 @@ export default async function RiderPage({ params }: { params: { slug: string } }
     }
   }
   if (!rider || (!preview && rider.publish !== 'opublikowany')) notFound();
-  const all = await getHorses();
-  const mine = all.filter((h) => rider.horse_slugs.includes(h.slug));
   return (
     <>
       {preview && <PreviewBanner editHref={`/admin/jezdcy/${rider.id}`} label={`Szkic „${rider.name}”`} />}
@@ -74,15 +71,6 @@ export default async function RiderPage({ params }: { params: { slug: string } }
               </div>
               {rider.description && <p className="prose-lux mt-4 whitespace-pre-line font-medium !text-navy/90">{rider.description}</p>}
             </div>
-
-            {mine.length > 0 && (
-              <div className="card-app animate-rise !rounded-3xl p-5 sm:p-6">
-                <h2 className="font-display text-2xl font-bold text-navy">Konie jeźdźca</h2>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  {mine.map((h) => (<HorseCard key={h.id} horse={h} />))}
-                </div>
-              </div>
-            )}
 
             <div className="card-app !rounded-3xl p-5">
               <h2 className="font-display text-xl font-bold text-navy">Kontakt</h2>
