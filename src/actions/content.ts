@@ -96,6 +96,17 @@ export async function saveHomeContent(_prev: ActionResult, fd: FormData): Promis
     visible: sectionVisible[i] === 'true',
   }));
 
+  // Zakładka Wydarzenia usunięta na zawsze — zachowujemy starą wartość z bazy
+  // (pole nie jest już nigdzie wyświetlane ani edytowane).
+  let existingFeaturedEventIds: string[] = [];
+  try {
+    const { data } = await supabase.from('page_content').select('value').eq('key', 'home').maybeSingle();
+    const prev = (data?.value ?? {}) as Partial<HomeContent>;
+    if (Array.isArray(prev.featured_event_ids)) existingFeaturedEventIds = prev.featured_event_ids.map(String).filter(Boolean);
+  } catch {
+    // brak odczytu = zostawiamy puste, zapis i tak przejdzie
+  }
+
   const value: HomeContent = {
     hero_eyebrow: str(fd, 'hero_eyebrow'),
     hero_heading: str(fd, 'hero_heading'),
@@ -117,7 +128,9 @@ export async function saveHomeContent(_prev: ActionResult, fd: FormData): Promis
     video_horse_slug: str(fd, 'video_horse_slug') || null,
     cta_heading: str(fd, 'cta_heading'),
     featured_horse_ids: fd.getAll('featured_horse_id').map(String).filter(Boolean),
-    featured_event_ids: fd.getAll('featured_event_id').map(String).filter(Boolean),
+    // Zakładka Wydarzenia usunięta na zawsze — zachowujemy starą wartość z bazy
+    // (pole nie jest już nigdzie wyświetlane ani edytowane).
+    featured_event_ids: existingFeaturedEventIds,
     featured_album_ids: fd.getAll('featured_album_id').map(String).filter(Boolean),
     sections,
   };
@@ -164,7 +177,8 @@ export async function saveSiteSettings(_prev: ActionResult, fd: FormData): Promi
     seo_description: str(fd, 'seo_description'),
     footer_text: str(fd, 'footer_text'),
     show_gallery: fd.get('show_gallery') === 'on',
-    show_events: fd.get('show_events') === 'on',
+    // Zakładka Wydarzenia usunięta na zawsze — na stałe wyłączona.
+    show_events: false,
     show_success: fd.get('show_success') === 'on',
   };
 

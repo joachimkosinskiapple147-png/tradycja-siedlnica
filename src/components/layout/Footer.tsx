@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { NAV, GALLERY_NAV, EVENTS_NAV, SITE } from '@/lib/constants';
+import { NAV, GALLERY_NAV, SITE } from '@/lib/constants';
 import type { SiteSettings } from '@/lib/types';
 
 const SOCIAL_LABEL: Record<string, string> = {
@@ -16,7 +16,6 @@ function visibleNav(settings: SiteSettings) {
   });
   const extra = [
     ...(settings.show_gallery ? [GALLERY_NAV] : []),
-    ...(settings.show_events ? [EVENTS_NAV] : []),
   ];
   const offerIdx = base.findIndex((i) => i.href === '/oferta');
   if (!extra.length || offerIdx === -1) return [...base, ...extra];

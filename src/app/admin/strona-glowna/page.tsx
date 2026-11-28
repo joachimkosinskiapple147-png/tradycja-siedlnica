@@ -1,14 +1,13 @@
-import { getAlbums, getEvents, getHomeContent, getHorses } from '@/lib/data/queries';
+import { getAlbums, getHomeContent, getHorses } from '@/lib/data/queries';
 import AdminChrome, { AdminHeader } from '@/components/admin/AdminChrome';
 import HomeContentForm from '@/components/admin/HomeContentForm';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminHomePage() {
-  const [content, horses, events, albums] = await Promise.all([
+  const [content, horses, albums] = await Promise.all([
     getHomeContent(),
     getHorses({ includeUnpublished: true }),
-    getEvents({ includeUnpublished: true }),
     getAlbums({ includeUnpublished: true }),
   ]);
 
@@ -16,7 +15,7 @@ export default async function AdminHomePage() {
     <AdminChrome>
       <AdminHeader title="Strona główna" subtitle="Treści, sekcje i wyróżnione elementy strony startowej" />
       <div className="p-6 lg:p-10">
-        <HomeContentForm content={content} horses={horses} events={events} albums={albums} />
+        <HomeContentForm content={content} horses={horses} albums={albums} />
       </div>
     </AdminChrome>
   );

@@ -96,13 +96,6 @@ export default function SiteSettingsForm({ settings }: { settings: SiteSettings 
           </span>
         </label>
         <label className="flex items-start gap-3">
-          <input type="checkbox" name="show_events" defaultChecked={settings.show_events} className="mt-1" />
-          <span>
-            <span className={labelCls}>Wydarzenia</span>
-            <span className="mt-1 block text-[0.72rem] text-charcoal/50">Wydarzenia ukryte — pokaż dopiero po włączeniu.</span>
-          </span>
-        </label>
-        <label className="flex items-start gap-3">
           <input type="checkbox" name="show_success" defaultChecked={settings.show_success} className="mt-1" />
           <span>
             <span className={labelCls}>Sukcesy</span>

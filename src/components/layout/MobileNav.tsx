@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { NAV, GALLERY_NAV, EVENTS_NAV } from '@/lib/constants';
+import { NAV, GALLERY_NAV } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import type { NavVisibility } from './Header';
 
@@ -13,7 +13,6 @@ function visibleNav(visibility?: NavVisibility) {
   });
   const extra = [
     ...(visibility?.showGallery ? [GALLERY_NAV] : []),
-    ...(visibility?.showEvents ? [EVENTS_NAV] : []),
   ];
   const offerIdx = base.findIndex((i) => i.href === '/oferta');
   if (!extra.length || offerIdx === -1) return [...base, ...extra];

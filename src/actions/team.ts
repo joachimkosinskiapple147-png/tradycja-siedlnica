@@ -37,7 +37,16 @@ export async function saveRider(_prev: ActionResult, fd: FormData): Promise<Acti
   const role = str(fd, 'role');
   if (role.length < 2) return { ok: false, message: 'Podaj rolę (np. Trener główny · skoki).' };
   const slug = await uniqueSlug(supabase, 'riders', name, id);
-  const horseSlugs = fd.getAll('horse_slug').map(String).map((s) => s.trim()).filter(Boolean);
+
+  // Powiązania z końmi usunięte z panelu na zawsze: przy edycji zachowujemy
+  // dotychczasową wartość z bazy, przy dodawaniu startujemy z pustą listą.
+  let horseSlugs: string[] = [];
+  if (id) {
+    const { data: existing } = await supabase.from('riders').select('horse_slugs').eq('id', id).maybeSingle();
+    horseSlugs = Array.isArray((existing as { horse_slugs?: unknown } | null)?.horse_slugs)
+      ? ((existing as { horse_slugs: unknown[] }).horse_slugs.map(String).filter(Boolean) as string[])
+      : [];
+  }
 
   const row = {
     name,
@@ -134,6 +143,7 @@ export async function saveStallion(_prev: ActionResult, fd: FormData): Promise<A
   const baseRow = {
     name,
     slug,
+    full_name: str(fd, 'full_name') || null,
     breed: str(fd, 'breed') || null,
     birth_year: numOrNull(fd, 'birth_year'),
     color: str(fd, 'color') || null,
@@ -190,11 +200,20 @@ export async function saveStallion(_prev: ActionResult, fd: FormData): Promise<A
       stallionId = await persist(extendedRow);
     } catch (e) {
       if (!isMissingColumn(e)) throw e;
-      stallionId = await persist(baseRow);
+      try {
+        stallionId = await persist(baseRow);
+      } catch (e2) {
+        // Bardzo stara baza bez kolumny full_name — zapis bez niej.
+        if (!isMissingColumn(e2)) throw e2;
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { full_name, ...withoutFullName } = baseRow;
+        stallionId = await persist(withoutFullName);
+      }
     }
   } catch (e) {
     console.error('[saveStallion]', e);
-    return { ok: false, message: 'Nie udało się zapisać ogiera. Spróbuj zapisać ponownie.' };
+    const detail = e instanceof Error ? e.message : String(e);
+    return { ok: false, message: `Nie udało się zapisać ogiera (${detail}). Spróbuj zapisać ponownie.` };
   }
 
   revalidatePath('/admin/stanowka');

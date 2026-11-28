@@ -95,6 +95,10 @@ export default function StallionForm({ stallion }: { stallion?: Stallion }) {
                 className={inputCls}
               />
             </L>
+            <L label="Pełna nazwa rodowodowa">
+              <input name="full_name" defaultValue={stallion?.full_name ?? ''} placeholder="np. Wicher (SP)" className={inputCls} />
+              <span className="mt-1 block text-[0.72rem] text-charcoal/50">Pełna nazwa z księgi stadnej — widoczna w profilu ogiera.</span>
+            </L>
             <div className="grid gap-4 sm:grid-cols-3">
               <L label="Rasa">
                 <input name="breed" defaultValue={stallion?.breed ?? ''} className={inputCls} />

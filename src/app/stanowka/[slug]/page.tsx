@@ -48,6 +48,9 @@ export default async function StallionPage({ params }: { params: { slug: string 
           <Breadcrumbs items={[{ name: 'Stanówka', path: '/stanowka' }, { name: s.name, path: `/stanowka/${s.slug}` }]} tone="light" />
           <span className="eyebrow mt-4 text-brass-soft">Ogier na stanówce · {s.breed ?? 'hodowla własna'}</span>
           <h1 className="mt-3 font-display text-display-lg font-semibold text-ivory text-shadow-hero">{s.name}</h1>
+          {s.full_name && s.full_name !== s.name && (
+            <p className="mt-1 font-display text-xl font-medium text-ivory/80">{s.full_name}</p>
+          )}
         </div>
       </section>
 

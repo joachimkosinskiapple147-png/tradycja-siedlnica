@@ -66,7 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Przejdź do treści
         </a>
-        <Header phone={settings.phone} phoneHref={settings.phone_href} visibility={{ showGallery: settings.show_gallery, showEvents: settings.show_events, showSuccess: settings.show_success }} />
+        <Header phone={settings.phone} phoneHref={settings.phone_href} visibility={{ showGallery: settings.show_gallery, showSuccess: settings.show_success }} />
         <main id="main">{children}</main>
         <Footer settings={settings} />
         <MobileCTA phoneHref={settings.phone_href} />

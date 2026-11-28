@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useFormState } from 'react-dom';
-import type { Album, EventItem, HomeContent, HomeSection, Horse } from '@/lib/types';
+import type { Album, HomeContent, HomeSection, Horse } from '@/lib/types';
 import { saveHomeContent } from '@/actions/content';
 import { SubmitButton } from '@/components/site/FormBits';
 import SingleImageField from '@/components/admin/SingleImageField';
@@ -28,7 +28,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-const SECTION_LABEL: Record<HomeSection['key'], string> = {
+const SECTION_LABEL: Partial<Record<HomeSection['key'], string>> = {
   hero: 'Hero (nagłówek startowy)',
   intro: 'Wstęp + statystyki',
   horses: 'Konie sportowe',
@@ -38,7 +38,6 @@ const SECTION_LABEL: Record<HomeSection['key'], string> = {
   success: 'Sukcesy',
   about: 'O stajni',
   offers: 'Oferta',
-  events: 'Wydarzenia',
   gallery: 'Galeria',
   video: 'Film',
   contact_cta: 'Kontakt (wezwanie do działania)',
@@ -47,21 +46,20 @@ const SECTION_LABEL: Record<HomeSection['key'], string> = {
 export default function HomeContentForm({
   content,
   horses,
-  events,
   albums,
 }: {
   content: HomeContent;
   horses: Horse[];
-  events: EventItem[];
   albums: Album[];
 }) {
   const [state, action] = useFormState(saveHomeContent, { ok: false, message: '' });
   const [heroImage, setHeroImage] = useState({ url: content.hero_image_url, alt: content.hero_image_alt });
   const [aboutImage, setAboutImage] = useState({ url: content.about_image_url, alt: content.about_image_alt });
   const [stats, setStats] = useState(content.stats);
-  const [sections, setSections] = useState<HomeSection[]>(content.sections);
+  // Zakładka Wydarzenia usunięta na zawsze — odfiltruj starą sekcję, żeby przy
+  // najbliższym zapisie zniknęła też z bazy (nie pokazujemy jej wcale w panelu).
+  const [sections, setSections] = useState<HomeSection[]>(content.sections.filter((s) => s.key !== 'events'));
   const [featuredHorses, setFeaturedHorses] = useState<string[]>(content.featured_horse_ids);
-  const [featuredEvents, setFeaturedEvents] = useState<string[]>(content.featured_event_ids);
   const [featuredAlbums, setFeaturedAlbums] = useState<string[]>(content.featured_album_ids);
 
   const moveSection = (i: number, dir: number) => {
@@ -94,7 +92,6 @@ export default function HomeContentForm({
         </span>
       ))}
       {featuredHorses.map((id) => <input key={id} type="hidden" name="featured_horse_id" value={id} />)}
-      {featuredEvents.map((id) => <input key={id} type="hidden" name="featured_event_id" value={id} />)}
       {featuredAlbums.map((id) => <input key={id} type="hidden" name="featured_album_id" value={id} />)}
 
       {state.message && (
@@ -159,18 +156,6 @@ export default function HomeContentForm({
             <label key={h.id} className="flex items-center gap-2 text-sm text-charcoal/80">
               <input type="checkbox" checked={featuredHorses.includes(h.id)} onChange={() => toggle(featuredHorses, setFeaturedHorses, h.id)} className="h-4 w-4 accent-forest" />
               {h.name}
-            </label>
-          ))}
-        </div>
-      </Section>
-
-      <Section title="Wyróżnione wydarzenia">
-        <p className="text-[0.8rem] text-charcoal/60">Jeśli nie zaznaczysz żadnego, wyświetlą się automatycznie najnowsze wydarzenia.</p>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {events.map((e) => (
-            <label key={e.id} className="flex items-center gap-2 text-sm text-charcoal/80">
-              <input type="checkbox" checked={featuredEvents.includes(e.id)} onChange={() => toggle(featuredEvents, setFeaturedEvents, e.id)} className="h-4 w-4 accent-forest" />
-              {e.title}
             </label>
           ))}
         </div>

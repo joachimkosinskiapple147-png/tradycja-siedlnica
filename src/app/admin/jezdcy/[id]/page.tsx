@@ -3,16 +3,13 @@ import { notFound } from 'next/navigation';
 import AdminChrome, { AdminHeader } from '@/components/admin/AdminChrome';
 import RiderForm from '@/components/admin/RiderForm';
 import { requireAdmin } from '@/lib/supabase/admin';
-import { getRiderById, getHorses } from '@/lib/data/queries';
+import { getRiderById } from '@/lib/data/queries';
 
 export const dynamic = 'force-dynamic';
 
 export default async function EditRiderPage({ params, searchParams }: { params: { id: string }; searchParams?: { zapisano?: string } }) {
   await requireAdmin();
-  const [rider, horses] = await Promise.all([
-    getRiderById(params.id),
-    getHorses({ includeUnpublished: true }),
-  ]);
+  const rider = await getRiderById(params.id);
   if (!rider) notFound();
 
   return (
@@ -29,7 +26,7 @@ export default async function EditRiderPage({ params, searchParams }: { params: 
             <Link href={`/jezdcy/${rider.slug}`} target="_blank" className="underline">Zobacz podgląd →</Link>
           </p>
         )}
-        <RiderForm rider={rider} horseOptions={horses.map((h) => ({ slug: h.slug, name: h.name }))} />
+        <RiderForm rider={rider} />
       </div>
     </AdminChrome>
   );

@@ -36,7 +36,6 @@ export const NAV = [
 ] as const;
 
 export const GALLERY_NAV = { label: 'Galeria', href: '/galeria' } as const;
-export const EVENTS_NAV = { label: 'Wydarzenia', href: '/wydarzenia' } as const;
 
 export const HORSE_STATUS = {
   na_sprzedaz: { label: 'Na sprzedaż', dot: 'bg-forest', tone: 'border-forest/40 text-forest' },

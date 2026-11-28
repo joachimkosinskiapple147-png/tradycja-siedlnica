@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
   getAlbums, getFeaturedHorses, getHomeContent, getHorseBySlug, getHorses,
-  getOffers, getSiteSettings, getUpcomingEvents, getPastEvents,
+  getOffers, getSiteSettings,
   getFeaturedRiders, getStallions, getLegends, getTimeline,
 } from '@/lib/data/queries';
 import { STANOWKA_INFO } from '@/lib/data/stallions';
@@ -12,23 +12,19 @@ import HorseCard from '@/components/site/HorseCard';
 import RiderCard from '@/components/site/RiderCard';
 import StallionCard from '@/components/site/StallionCard';
 import LegendCard from '@/components/site/LegendCard';
-import { EventCard, OfferCard, GalleryAlbumCard, Timeline } from '@/components/site/Cards';
+import { OfferCard, GalleryAlbumCard, Timeline } from '@/components/site/Cards';
 import VideoEmbed from '@/components/site/VideoEmbed';
-import type { EventItem, Album } from '@/lib/types';
+import type { Album } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [content, settings, offers, upcoming, past, albums, allHorses, riders, stallions, legends, timeline] = await Promise.all([
-    getHomeContent(), getSiteSettings(), getOffers(), getUpcomingEvents(), getPastEvents(), getAlbums(), getHorses(),
+  const [content, settings, offers, albums, allHorses, riders, stallions, legends, timeline] = await Promise.all([
+    getHomeContent(), getSiteSettings(), getOffers(), getAlbums(), getHorses(),
     getFeaturedRiders(4), getStallions(), getLegends(), getTimeline(),
   ]);
 
   const featured = await getFeaturedHorses(3, content.featured_horse_ids);
-  const allEvents: EventItem[] = [...upcoming, ...past];
-  const events = content.featured_event_ids.length
-    ? content.featured_event_ids.map((id) => allEvents.find((e) => e.id === id)).filter((e): e is EventItem => Boolean(e))
-    : allEvents.slice(0, 3);
   const galleryAlbums: Album[] = content.featured_album_ids.length
     ? content.featured_album_ids.map((id) => albums.find((a) => a.id === id)).filter((a): a is Album => Boolean(a))
     : albums.slice(0, 3);
@@ -179,21 +175,6 @@ export default async function HomePage() {
           <Reveal><SectionHeader eyebrow="Czym się zajmujemy" title="Oferta" align="center" index="02" /></Reveal>
           <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
             {offers.slice(0, 6).map((o, i) => (<Reveal key={o.id} delay={(i % 3) * 70}><OfferCard offer={o} /></Reveal>))}
-          </div>
-        </div>
-      </section>
-    ),
-    events: settings.show_events && events.length > 0 && (
-      <section key="events" className="bg-cream py-section">
-        <div className="shell">
-          <Reveal>
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <SectionHeader eyebrow="Z życia stajni" title="Wydarzenia" />
-              <Link href="/wydarzenia" className="btn-ghost self-start !py-2.5 md:self-auto">Wszystkie</Link>
-            </div>
-          </Reveal>
-          <div className="mt-7 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-            {events.map((e, i) => (<Reveal key={e.id} delay={i * 70}><EventCard event={e} /></Reveal>))}
           </div>
         </div>
       </section>

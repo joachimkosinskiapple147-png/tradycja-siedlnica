@@ -30,7 +30,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export default function RiderForm({ rider, horseOptions }: { rider?: Rider; horseOptions: { slug: string; name: string }[] }) {
+export default function RiderForm({ rider }: { rider?: Rider }) {
   const [state, action] = useFormState(saveRider, { ok: false, message: '' });
   const router = useRouter();
   // Po udanym zapisie przechodzimy do edycji tego wpisu (z komunikatem),
@@ -39,16 +39,12 @@ export default function RiderForm({ rider, horseOptions }: { rider?: Rider; hors
     if (state.ok && state.id) router.push(`/admin/jezdcy/${state.id}?zapisano=1`);
   }, [state, router]);
   const [image, setImage] = useState({ url: rider?.image.url ?? '', alt: rider?.image.alt ?? '' });
-  const [horses, setHorses] = useState<string[]>(rider?.horse_slugs?.length ? rider.horse_slugs : []);
 
   return (
     <form action={action} className="space-y-6 pb-24">
       {rider?.id && <input type="hidden" name="id" value={rider.id} />}
       <input type="hidden" name="image_url" value={image.url} />
       <input type="hidden" name="image_alt" value={image.alt} />
-      {horses.map((s) => (
-        <input key={s} type="hidden" name="horse_slug" value={s} />
-      ))}
 
       {state.message && (
         <p className={`border px-4 py-3 text-sm ${state.ok ? 'border-forest/40 bg-forest/5 text-forest' : 'border-red-300 bg-red-50 text-red-700'}`}>
@@ -99,27 +95,6 @@ export default function RiderForm({ rider, horseOptions }: { rider?: Rider; hors
               onAltChange={(alt) => setImage((c) => ({ ...c, alt }))}
               folder={`riders/nowy`}
             />
-          </Section>
-
-          <Section title="Konie jeźdźca">
-            <div className="grid gap-2 sm:grid-cols-2">
-              {horseOptions.map((h) => (
-                <label key={h.slug} className="flex items-center gap-2.5 border border-navy/10 bg-white px-3 py-2 text-sm text-navy">
-                  <input
-                    type="checkbox"
-                    checked={horses.includes(h.slug)}
-                    onChange={(e) =>
-                      setHorses(e.target.checked ? [...horses, h.slug] : horses.filter((s) => s !== h.slug))
-                    }
-                    className="h-4 w-4 accent-forest"
-                  />
-                  {h.name}
-                </label>
-              ))}
-            </div>
-            {horseOptions.length === 0 && (
-              <p className="text-sm text-charcoal/60">Brak koni w bazie — najpierw dodaj konie.</p>
-            )}
           </Section>
         </div>
 

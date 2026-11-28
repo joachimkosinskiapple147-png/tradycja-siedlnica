@@ -1,11 +1,11 @@
 import type { MetadataRoute } from 'next';
 import { SITE } from '@/lib/constants';
-import { getHorses, getEvents, getAlbums, getRiders, getStallions, getLegends, getOffers, getSiteSettings } from '@/lib/data/queries';
+import { getHorses, getAlbums, getRiders, getStallions, getLegends, getOffers, getSiteSettings } from '@/lib/data/queries';
 
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [horses, events, albums, riders, stallions, legends, offers, settings] = await Promise.all([getHorses(), getEvents(), getAlbums(), getRiders(), getStallions(), getLegends(), getOffers(), getSiteSettings()]);
+  const [horses, albums, riders, stallions, legends, offers, settings] = await Promise.all([getHorses(), getAlbums(), getRiders(), getStallions(), getLegends(), getOffers(), getSiteSettings()]);
 
   const staticRoutes = [
     '',
@@ -14,7 +14,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/na-sprzedaz',
     ...(settings.show_success ? ['/sukcesy'] : []),
     ...(settings.show_gallery ? ['/galeria'] : []),
-    ...(settings.show_events ? ['/wydarzenia'] : []),
     '/oferta',
     '/jezdcy',
     '/stanowka',
@@ -35,13 +34,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  const eventRoutes = settings.show_events ? events.map((e) => ({
-    url: `${SITE.url}/wydarzenia/${e.slug}`,
-    lastModified: new Date(e.date),
-    changeFrequency: 'monthly' as const,
-    priority: 0.5,
-  })) : [];
-
   const albumRoutes = settings.show_gallery ? albums.map((a) => ({
     url: `${SITE.url}/galeria/${a.slug}`,
     lastModified: a.date ? new Date(a.date) : new Date(),
@@ -53,5 +45,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const stallionRoutes = stallions.map((s) => ({ url: `${SITE.url}/stanowka/${s.slug}`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 }));
   const legendRoutes = legends.map((l) => ({ url: `${SITE.url}/legendy/${l.slug}`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 }));
   const offerRoutes = offers.map((o) => ({ url: `${SITE.url}/oferta/${o.slug}`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 }));
-  return [...staticRoutes, ...horseRoutes, ...riderRoutes, ...stallionRoutes, ...legendRoutes, ...offerRoutes, ...eventRoutes, ...albumRoutes];
+  return [...staticRoutes, ...horseRoutes, ...riderRoutes, ...stallionRoutes, ...legendRoutes, ...offerRoutes, ...albumRoutes];
 }

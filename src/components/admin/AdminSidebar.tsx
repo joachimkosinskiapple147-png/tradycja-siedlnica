@@ -13,7 +13,6 @@ const LINKS = [
   { href: '/admin/jezdcy', label: 'Jeźdźcy' },
   { href: '/admin/stanowka', label: 'Stanówka' },
   { href: '/admin/legendy', label: 'Legendy' },
-  { href: '/admin/wydarzenia', label: 'Wydarzenia' },
   { href: '/admin/galeria', label: 'Galeria' },
   { href: '/admin/oferta', label: 'Oferta' },
   { href: '/admin/nasza-stajnia', label: 'Nasza stajnia' },
