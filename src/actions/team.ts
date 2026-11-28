@@ -189,9 +189,25 @@ export async function saveStallion(_prev: ActionResult, fd: FormData): Promise<A
     return data.id as string;
   }
 
+  // Błędy Supabase w tym runtime to zwykłe obiekty ({code, message}),
+  // NIE instancje Error — dlatego wyciągamy message defensywnie.
+  // Bez tego String(e) daje "[object Object]" i fallback nigdy nie startuje.
+  function errMsg(e: unknown): string {
+    if (e instanceof Error) return e.message;
+    if (typeof e === 'object' && e !== null) {
+      const m = (e as { message?: unknown }).message;
+      if (typeof m === 'string' && m) return m;
+      try {
+        return JSON.stringify(e);
+      } catch {
+        /* poniżej */
+      }
+    }
+    return String(e);
+  }
+
   function isMissingColumn(e: unknown): boolean {
-    const msg = e instanceof Error ? e.message : String(e);
-    return /column|schema cache/i.test(msg);
+    return /column|schema cache|PGRST204|42703/i.test(errMsg(e));
   }
 
   let stallionId = id;
@@ -212,8 +228,7 @@ export async function saveStallion(_prev: ActionResult, fd: FormData): Promise<A
     }
   } catch (e) {
     console.error('[saveStallion]', e);
-    const detail = e instanceof Error ? e.message : String(e);
-    return { ok: false, message: `Nie udało się zapisać ogiera (${detail}). Spróbuj zapisać ponownie.` };
+    return { ok: false, message: `Nie udało się zapisać ogiera (${errMsg(e)}). Spróbuj zapisać ponownie.` };
   }
 
   revalidatePath('/admin/stanowka');
@@ -307,8 +322,13 @@ export async function saveLegend(_prev: ActionResult, fd: FormData): Promise<Act
   }
 
   function isLegendMissingColumn(e: unknown): boolean {
-    const msg = e instanceof Error ? e.message : String(e);
-    return /column|schema cache/i.test(msg);
+    const msg =
+      e instanceof Error
+        ? e.message
+        : typeof e === 'object' && e !== null && typeof (e as { message?: unknown }).message === 'string'
+          ? ((e as { message: string }).message as string)
+          : String(e);
+    return /column|schema cache|PGRST204|42703/i.test(msg);
   }
 
   let legendId = id;
