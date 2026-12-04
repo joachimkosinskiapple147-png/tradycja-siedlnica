@@ -19,7 +19,7 @@ export default function InquiryForm({ horseSlug, horseName }: { horseSlug: strin
       <input type="hidden" name="horse_slug" value={horseSlug} />
       <input type="hidden" name="horse_name" value={horseName} />
 
-      <p className="text-sm text-charcoal/80">
+      <p className="text-sm text-charcoal/70">
         Zapytanie dotyczy konia: <span className="font-semibold text-navy">{horseName}</span>
       </p>
 

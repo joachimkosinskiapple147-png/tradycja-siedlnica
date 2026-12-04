@@ -24,7 +24,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-[0.72rem] font-medium uppercase tracking-wide2 text-charcoal/80">
+      <span className="text-[0.72rem] font-medium uppercase tracking-wide2 text-charcoal/70">
         {label} {required && <span className="text-brass-deep">*</span>}
       </span>
       <input
@@ -62,7 +62,7 @@ export function TextArea({
 }) {
   return (
     <label className="block">
-      <span className="text-[0.72rem] font-medium uppercase tracking-wide2 text-charcoal/80">
+      <span className="text-[0.72rem] font-medium uppercase tracking-wide2 text-charcoal/70">
         {label} {required && <span className="text-brass-deep">*</span>}
       </span>
       <textarea

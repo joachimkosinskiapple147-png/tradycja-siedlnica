@@ -51,7 +51,7 @@ export default function VideoEmbed({ video }: { video: HorseVideo }) {
       {(video.title || video.description) && (
         <figcaption className="mt-3">
           {video.title && <p className="font-display text-lg text-navy">{video.title}</p>}
-          {video.description && <p className="mt-1 text-sm text-charcoal/80">{video.description}</p>}
+          {video.description && <p className="mt-1 text-sm text-charcoal/70">{video.description}</p>}
         </figcaption>
       )}
     </figure>

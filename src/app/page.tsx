@@ -9,8 +9,6 @@ import { STANOWKA_INFO } from '@/lib/data/stallions';
 import Reveal from '@/components/ui/Reveal';
 import Magnetic from '@/components/ui/Magnetic';
 import Parallax from '@/components/ui/Parallax';
-import HeroSlider from '@/components/site/HeroSlider';
-import WeronikaGallery from '@/components/site/WeronikaGallery';
 import CountUp from '@/components/site/CountUp';
 import { SectionHeader, Ornament } from '@/components/ui/Primitives';
 import HorseCard from '@/components/site/HorseCard';
@@ -60,7 +58,7 @@ export default async function HomePage() {
               {content.stats.map((s) => (
                 <div key={s.label} className="chip-stat card-lift">
                   <div className="font-display text-4xl font-semibold tabular-nums text-navy md:text-5xl"><CountUp value={s.number} /></div>
-                  <div className="mx-auto mt-1 max-w-[14ch] text-[0.68rem] font-bold uppercase tracking-wide2 text-charcoal/80">{s.label}</div>
+                  <div className="mx-auto mt-1 max-w-[14ch] text-[0.68rem] font-bold uppercase tracking-wide2 text-charcoal/60">{s.label}</div>
                 </div>
               ))}
             </div>
@@ -106,7 +104,7 @@ export default async function HomePage() {
         <div className="shell">
           <Reveal>
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <SectionHeader eyebrow="Wyhodowane u nas" title="Nasze legendy" index="02" intro="Konie z naszej hodowli, dziś w sporcie i hodowli." />
+              <SectionHeader eyebrow="Wyhodowane u nas" title="Nasze legendy" index="05" intro="Konie z naszej hodowli, dziś w sporcie i hodowli." />
               <Link href="/legendy" className="btn-ghost self-start !py-2.5 md:self-auto">Wszystkie legendy</Link>
             </div>
           </Reveal>
@@ -124,7 +122,7 @@ export default async function HomePage() {
               <div>
                 <span className="eyebrow !text-brass-soft">Hodowla · krycie</span>
                 <h2 className="mt-2 font-display text-display-sm font-semibold !text-ivory">{STANOWKA_INFO.title}{stallions.length > 0 ? ` — ${stallions.length} ogiery` : ''}</h2>
-                <p className="mt-2 max-w-xl text-[0.92rem] font-medium text-ivory/90">{STANOWKA_INFO.intro}</p>
+                <p className="mt-2 max-w-xl text-[0.92rem] font-medium text-ivory/75">{STANOWKA_INFO.intro}</p>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2">
                 <Link href="/stanowka" className="btn-brass">Ogiery →</Link>
@@ -167,7 +165,7 @@ export default async function HomePage() {
             <div>
               <span className="eyebrow text-brass-soft">{content.about_eyebrow}</span>
               <h2 className="mt-3 font-display text-display-md font-semibold !text-ivory">{content.about_heading}</h2>
-              <div className="prose-lux mt-4 space-y-3 !text-ivory/90">
+              <div className="prose-lux mt-4 space-y-3 !text-ivory/80">
                 {content.about_text.split(/\n{2,}/).map((p, i) => <p key={i}>{p.trim()}</p>)}
               </div>
               <Ornament className="mt-5 text-brass-soft" />
@@ -212,7 +210,7 @@ export default async function HomePage() {
             <div>
               <span className="eyebrow text-brass-soft">Zobacz w ruchu</span>
               <h2 className="mt-3 font-display text-display-md font-semibold !text-ivory">Konie w pracy</h2>
-              <p className="prose-lux mt-3 !text-ivory/90">Krótkie filmy pokazują ruch, charakter i przygotowanie konia. Filmy znajdziesz w profilach koni.</p>
+              <p className="prose-lux mt-3 !text-ivory/80">Krótkie filmy pokazują ruch, charakter i przygotowanie konia. Filmy znajdziesz w profilach koni.</p>
               <Link href="/konie" className="btn-ghost-light mt-5">Przejdź do koni</Link>
             </div>
           </Reveal>
@@ -222,7 +220,7 @@ export default async function HomePage() {
     ),
     contact_cta: (
       <section key="contact_cta" className="relative overflow-hidden bg-navy py-section text-ivory">
-        <Image src="/images/weronika/silesia-derka.webp" alt="" fill sizes="100vw" loading="lazy" className="object-cover opacity-30" style={{ objectPosition: '50% 30%' }} />
+        <Image src="/images/weronika/silesia-derka.webp" alt="" fill sizes="100vw" className="object-cover opacity-25" />
         <div className="shell relative z-10 text-center">
           <Reveal>
             <span className="eyebrow eyebrow--center justify-center text-brass-soft">Kontakt</span>
@@ -241,16 +239,11 @@ export default async function HomePage() {
   return (
     <>
       {visible('hero') && (
-        <section className="relative flex min-h-[92svh] items-center overflow-hidden bg-navy md:min-h-[96svh]">
-          <HeroSlider
-            slides={[
-              { src: '/images/weronika/hero-pomorskie.webp', srcMobile: '/images/weronika/hero-pomorskie-m.webp', alt: 'Weronika Kosińska na siwym koniu w skoku na hali', position: '50% 28%' },
-              { src: '/images/weronika/hero-pko.webp', srcMobile: '/images/weronika/hero-pko-m.webp', alt: 'Skok nad przeszkodą PKO Bank Polski na hali Cavaliada', position: '50% 32%' },
-              { src: '/images/weronika/hero-folk.webp', srcMobile: '/images/weronika/hero-folk-m.webp', alt: 'Siwy koń w locie nad przeszkodą w ludowe wzory', position: '50% 38%' },
-              { src: '/images/weronika/hero-blekit.webp', srcMobile: '/images/weronika/hero-blekit-m.webp', alt: 'Weronika Kosińska w skoku na siwym koniu, błękitny czaprak', position: '50% 30%' },
-            ]}
-          />
-          <div className="absolute inset-0 z-[2] bg-photo-scrim-strong" aria-hidden="true" />
+        <section className="relative flex min-h-[88svh] items-center overflow-hidden bg-navy md:min-h-[92svh]">
+          <Parallax speed={0.14} className="absolute inset-0">
+            <Image src={content.hero_image_url} alt={content.hero_image_alt} fill priority sizes="100vw" className="animate-ken-burns object-cover" />
+          </Parallax>
+          <div className="absolute inset-0 bg-photo-scrim" aria-hidden="true" />
           <div className="shell-wide relative z-10 w-full pb-16 pt-[100px] text-ivory">
             <div className="max-w-2xl">
               <span className="hero-badge hero-line animate-float" style={{ animationDelay: '0.05s' }}><span className="dot" />Stajnia sportowa · hodowla i trening</span>
@@ -264,14 +257,14 @@ export default async function HomePage() {
               <div className="mt-5 flex flex-wrap gap-2">
                 {stallions.length > 0 && (<Link href="/stanowka" className="chip !border-brass/50 !bg-brass/20 !text-brass-soft">Stanówka: {stallions.length} ogiery →</Link>)}
               </div>
-              <dl className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[0.7rem] font-bold uppercase tracking-wide2 text-ivory/90 text-shadow-hero">
+              <dl className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[0.7rem] font-bold uppercase tracking-wide2 text-ivory/70">
                 <div className="flex items-center gap-2"><span className="inline-block h-1 w-1 rounded-full bg-brass-soft" />35+ lat hodowli</div>
                 <div className="flex items-center gap-2"><span className="inline-block h-1 w-1 rounded-full bg-brass-soft" />Trening i sprzedaż</div>
                 <div className="flex items-center gap-2"><span className="inline-block h-1 w-1 rounded-full bg-brass-soft" />Siedlnica · lubuskie</div>
               </dl>
             </div>
           </div>
-          <a href="#oferta-start" aria-hidden="true" tabIndex={-1} className="scroll-hint absolute bottom-5 right-6 z-10 hidden -translate-x-0 flex-col items-center gap-1 text-ivory/90 md:flex">
+          <a href="#oferta-start" aria-hidden="true" tabIndex={-1} className="scroll-hint absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-1 text-ivory/70 md:flex">
             <span className="text-[0.6rem] font-bold uppercase tracking-eyebrow">Przewiń</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </a>
@@ -295,44 +288,6 @@ export default async function HomePage() {
       </div>
 
       {order.map((key) => sectionRenderers[key] ?? null)}
-
-      {/* Weronika — 14 oryginalnych kadrów: sport + emocje, zawsze widoczne */}
-      <WeronikaGallery />
-
-      {/* Baner pełnoekranowy: jezioro — oddech, natura, wielkość miejsca */}
-      <section className="relative flex min-h-[72svh] items-center overflow-hidden bg-navy text-ivory md:min-h-[86svh]" aria-label="Stajnia nad wodą">
-        <Parallax speed={0.12} className="absolute inset-0">
-          <picture>
-            <source media="(max-width: 767px)" srcSet="/images/weronika/jezioro-m.webp" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/weronika/jezioro.webp"
-              alt="Weronika Kosińska na kasztanowym koniu nad jeziorem wśród zieleni"
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover"
-              style={{ objectPosition: '50% 60%' }}
-            />
-          </picture>
-        </Parallax>
-        <div className="absolute inset-0 bg-photo-scrim-strong" aria-hidden="true" />
-        <div className="shell relative z-10 py-16">
-          <Reveal>
-            <span className="eyebrow eyebrow--light">Natura · spokój · przestrzeń</span>
-            <h2 className="mt-4 max-w-2xl font-display text-display-lg font-semibold !text-ivory text-shadow-hero">
-              Wielka stajnia to wielki oddech
-            </h2>
-            <p className="prose-lux mt-4 max-w-xl !text-ivory/90 text-shadow-hero">
-              Tereny, woda, las — konie rosną tu w równowadze. Trening łączy się
-              z naturą, a natura z wynikami na parkurze.
-            </p>
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-              <Magnetic><Link href="/nasza-stajnia" className="btn-brass">Poznaj naszą stajnię →</Link></Magnetic>
-              <Link href="/konie" className="btn-ghost-light">Zobacz konie</Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
     </>
   );
 }

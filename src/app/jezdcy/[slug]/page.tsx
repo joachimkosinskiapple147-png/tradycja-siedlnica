@@ -79,7 +79,7 @@ export default async function RiderPage({ params }: { params: { slug: string } }
 
             <div className="card-app !rounded-3xl p-5">
               <h2 className="font-display text-xl font-bold text-navy">Kontakt</h2>
-              <p className="mt-2 text-sm font-medium text-charcoal/85">Lekcje, treningi i prezentacje koni — umów się telefonicznie.</p>
+              <p className="mt-2 text-sm font-medium text-charcoal/70">Lekcje, treningi i prezentacje koni — umów się telefonicznie.</p>
               <a href="tel:+48881293333" className="btn-primary mt-4 w-full">881 293 333</a>
               <Link href="/jezdcy" className="btn-ghost mt-2 w-full">Wszyscy jeźdźcy</Link>
             </div>

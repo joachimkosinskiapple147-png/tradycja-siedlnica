@@ -69,7 +69,7 @@ export default async function StablePage() {
               <Reveal key={v.t} delay={(i % 2) * 90}>
                 <div className="border-t border-ivory/20 pt-6">
                   <h3 className="font-display text-2xl text-ivory">{v.t}</h3>
-                  <p className="prose-lux mt-3 !text-ivory/90">{v.d}</p>
+                  <p className="prose-lux mt-3 text-ivory/70">{v.d}</p>
                 </div>
               </Reveal>
             ))}

@@ -29,7 +29,7 @@ export function EventCard({ event }: { event: EventItem }) {
           <h3 className="mt-2 font-display text-[1.6rem] leading-tight text-navy transition-colors group-hover:text-forest">
             {event.title}
           </h3>
-          <p className="prose-lux mt-2 text-[0.95rem] text-charcoal/80">{event.excerpt}</p>
+          <p className="prose-lux mt-2 text-[0.95rem] text-charcoal/70">{event.excerpt}</p>
         </div>
       </article>
     </Link>
