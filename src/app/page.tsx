@@ -154,25 +154,8 @@ export default async function HomePage() {
       </section>
     ),
     about: (
-      <section key="about" className="relative overflow-hidden py-section text-ivory">
-        <div className="absolute inset-0 bg-navy" aria-hidden="true" />
-        <div className="absolute inset-0" aria-hidden="true">
-          <picture>
-            <source media="(max-width: 767px)" srcSet="/images/weronika/jezioro-m.webp" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/weronika/jezioro.webp"
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover"
-              style={{ objectPosition: '50% 55%' }}
-            />
-          </picture>
-        </div>
-        <div className="absolute inset-0 bg-navy/45" aria-hidden="true" />
-        <div className="absolute inset-0 bg-photo-scrim" aria-hidden="true" />
-        <div className="shell-wide relative z-10 grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+      <section key="about" className="bg-navy py-section text-ivory">
+        <div className="shell-wide grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
           <Reveal variant="clip">
             <div className="relative aspect-[4/3] overflow-hidden rounded-3xl lg:aspect-[4/5]">
               <Image src={content.about_image_url} alt={content.about_image_alt} fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" />
@@ -303,6 +286,42 @@ export default async function HomePage() {
           ))}
         </div>
       </div>
+
+      {/* Jezioro — pełna szerokość, wstęp do świata stajni */}
+      <section className="relative flex min-h-[72svh] items-center overflow-hidden bg-navy text-ivory md:min-h-[86svh]" aria-label="Stajnia nad wodą">
+        <Parallax speed={0.12} className="absolute inset-0">
+          <picture>
+            <source media="(max-width: 767px)" srcSet="/images/weronika/jezioro-m.webp" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/weronika/jezioro.webp"
+              alt="Weronika Kosińska na kasztanowym koniu nad jeziorem wśród zieleni"
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+              style={{ objectPosition: '50% 60%' }}
+            />
+          </picture>
+        </Parallax>
+        <div className="absolute inset-0 bg-navy/30" aria-hidden="true" />
+        <div className="absolute inset-0 bg-photo-scrim" aria-hidden="true" />
+        <div className="shell relative z-10 py-16">
+          <Reveal>
+            <span className="eyebrow !text-brass-soft">Natura · spokój · przestrzeń</span>
+            <h2 className="mt-4 max-w-2xl font-display text-display-lg font-semibold !text-ivory text-shadow-hero">
+              Wielka stajnia to wielki oddech
+            </h2>
+            <p className="prose-lux mt-4 max-w-xl !text-ivory/90 text-shadow-hero">
+              Tereny, woda, las — konie rosną tu w równowadze. Trening łączy się
+              z naturą, a natura z wynikami na parkurze.
+            </p>
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+              <Magnetic><Link href="/nasza-stajnia" className="btn-brass">Poznaj naszą stajnię →</Link></Magnetic>
+              <Link href="/konie" className="btn-ghost-light">Zobacz konie</Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
 
       {order.map((key) => sectionRenderers[key] ?? null)}
     </>

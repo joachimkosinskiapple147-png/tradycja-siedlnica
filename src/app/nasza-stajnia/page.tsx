@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getAboutContent, getTimeline, getFeaturedRiders, getFeaturedHorses } from '@/lib/data/queries';
 import { buildMetadata } from '@/lib/seo';
-import { PageHero, SectionHeader, Ornament } from '@/components/ui/Primitives';
+import { PageSlim, SectionHeader, Ornament } from '@/components/ui/Primitives';
 import { Timeline } from '@/components/site/Cards';
 import HorseCard from '@/components/site/HorseCard';
 import Reveal from '@/components/ui/Reveal';
@@ -29,13 +29,12 @@ export default async function StablePage() {
 
   return (
     <>
-      <PageHero
-        eyebrow={`Od 1989 roku`}
+      <PageSlim
+        eyebrow="Od 1989 roku"
         title="Nasza stajnia"
-        intro="Rodzinna hodowla koni sportowych budowana konsekwentnie od ponad trzech dekad."
-        image="/images/full/lord-pastwisko.webp"
-        imageAlt="Pastwiska stajni Tradycja Siedlnica"
         crumbs={[{ name: 'Nasza stajnia', path: '/nasza-stajnia' }]}
+        bg="/images/weronika/trener-zielony.webp"
+        bgMobile="/images/weronika/trener-zielony-m.webp"
       />
 
       {/* Wstęp */}
@@ -123,10 +122,12 @@ export default async function StablePage() {
               { src: 'stajnia-pielegnacja', alt: 'Codzienna pielęgnacja koni' },
               { src: 'cyprian-stado', alt: 'Konie na pastwisku' },
               { src: 'wega-okragla-ujezdzalnia', alt: 'Okrągła ujeżdżalnia' },
+              { url: '/images/weronika/trener-zielony.webp', alt: 'Codzienna praca z końmi' },
+              { url: '/images/weronika/jezioro.webp', alt: 'Jazda w naturze nad jeziorem' },
             ].map((im, i) => (
-              <Reveal key={im.src} delay={(i % 3) * 80}>
+              <Reveal key={im.alt} delay={(i % 3) * 80}>
                 <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-beige-soft">
-                  <Image src={`/images/full/${im.src}.webp`} alt={im.alt} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition-transform duration-[900ms] ease-editorial hover:scale-105" />
+                  <Image src={im.url ?? `/images/full/${im.src}.webp`} alt={im.alt} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition-transform duration-[900ms] ease-editorial hover:scale-105" />
                 </div>
               </Reveal>
             ))}
