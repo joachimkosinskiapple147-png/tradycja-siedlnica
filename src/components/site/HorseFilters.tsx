@@ -41,7 +41,7 @@ export default function HorseFilters({
     <div className="border-y border-navy/12 bg-cream">
       <div className="shell-wide flex items-center justify-between gap-4 py-4">
         <div className="flex items-center gap-4">
-          <span className="text-sm text-charcoal/70">
+          <span className="text-sm text-charcoal/80">
             <span className="font-semibold text-navy">{total}</span>{' '}
             {total === 1 ? 'koń' : total >= 2 && total <= 4 ? 'konie' : 'koni'}
           </span>

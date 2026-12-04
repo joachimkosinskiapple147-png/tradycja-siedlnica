@@ -101,7 +101,7 @@ export default async function StallionPage({ params }: { params: { slug: string 
               <div className="bg-navy p-5 text-ivory">
                 <div className="text-[0.68rem] font-bold uppercase tracking-eyebrow text-brass-soft">Stanówka 2026</div>
                 <div className="mt-1 font-display text-2xl font-bold">{s.covering_price ?? 'Cena na zapytanie'}</div>
-                <div className="mt-1 text-[0.8rem] font-medium text-ivory/70">{s.season ?? 'luty – lipiec'} · {s.station ?? 'Siedlnica'}</div>
+                <div className="mt-1 text-[0.8rem] font-medium text-ivory/85">{s.season ?? 'luty – lipiec'} · {s.station ?? 'Siedlnica'}</div>
               </div>
               <div className="space-y-2 p-4">
                 <a href="tel:+48881293333" className="btn-brass w-full">Zadzwoń o krycie</a>

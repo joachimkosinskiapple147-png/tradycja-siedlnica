@@ -34,7 +34,7 @@ export default async function StanowkaPage() {
               action={{ label: 'Zadzwoń: 508 318 339', href: 'tel:+48508318339' }}
             />
           )}
-          <p className="mt-6 rounded-2xl border border-navy/10 bg-cream p-4 text-center text-[0.86rem] font-medium text-charcoal/70">
+          <p className="mt-6 rounded-2xl border border-navy/10 bg-cream p-4 text-center text-[0.86rem] font-medium text-charcoal/85">
             {STANOWKA_INFO.contact} · {STANOWKA_INFO.season} · dokumentacja PZHK i opieka weterynaryjna na miejscu.
           </p>
         </div>

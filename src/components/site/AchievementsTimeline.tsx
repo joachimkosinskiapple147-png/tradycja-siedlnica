@@ -30,7 +30,7 @@ export default function AchievementsTimeline({ raw }: { raw?: string | null }) {
                 {e.title}
               </p>
               {e.place && (
-                <p className="mt-1 text-[0.9rem] font-medium leading-relaxed text-charcoal/70">{e.place}</p>
+                <p className="mt-1 text-[0.9rem] font-medium leading-relaxed text-charcoal/85">{e.place}</p>
               )}
             </div>
           </li>

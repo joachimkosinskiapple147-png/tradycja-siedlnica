@@ -102,7 +102,7 @@ export default function WeronikaGallery() {
             <SectionHeader
               eyebrow="Bliskość i zwycięstwa"
               title="Emocje, które zostają"
-              index="07"
+              index="03"
               intro="Rozety, szarfy mistrzowskie i ciche chwile po treningu — bo wielka stajnia to przede wszystkim więź człowieka z koniem."
             />
           </Reveal>

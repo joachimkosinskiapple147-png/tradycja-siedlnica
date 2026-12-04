@@ -39,7 +39,7 @@ export function SectionHeader({
         {title}
       </h2>
       {intro && (
-        <p className={cn('prose-lux mt-5', align === 'center' && 'mx-auto', isLight && 'text-ivory/75')}>
+        <p className={cn('prose-lux mt-5', align === 'center' && 'mx-auto', isLight && '!text-ivory/90')}>
           {intro}
         </p>
       )}
@@ -102,16 +102,16 @@ export function Breadcrumbs({
             return (
               <li key={c.path} className="flex items-center gap-2">
                 {last ? (
-                  <span className={isLight ? 'text-ivory/70' : 'text-navy/55'}>{c.name}</span>
+                  <span className={isLight ? 'text-ivory/85' : 'text-charcoal/80'}>{c.name}</span>
                 ) : (
                   <Link
                     href={c.path}
-                    className={cn('transition-colors', isLight ? 'text-ivory/80 hover:text-ivory' : 'text-navy/70 hover:text-navy')}
+                    className={cn('transition-colors', isLight ? 'text-ivory/90 hover:text-ivory' : 'text-navy/80 hover:text-navy')}
                   >
                     {c.name}
                   </Link>
                 )}
-                {!last && <span className={isLight ? 'text-ivory/40' : 'text-navy/30'}>/</span>}
+                {!last && <span className={isLight ? 'text-ivory/60' : 'text-navy/40'}>/</span>}
               </li>
             );
           })}
@@ -152,7 +152,7 @@ export function EmptyState({
       />
       <h3 className="mt-6 font-display text-2xl font-semibold text-navy">{title}</h3>
       <Ornament className="mx-auto mt-4" />
-      <p className="prose-lux mx-auto mt-3 text-charcoal/70">{message}</p>
+      <p className="prose-lux mx-auto mt-3 text-charcoal/80">{message}</p>
       {action && (
         <Link href={action.href} className="btn-ghost mt-6">
           {action.label}

@@ -106,7 +106,7 @@ export default async function HomePage() {
         <div className="shell">
           <Reveal>
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <SectionHeader eyebrow="Wyhodowane u nas" title="Nasze legendy" index="05" intro="Konie z naszej hodowli, dziś w sporcie i hodowli." />
+              <SectionHeader eyebrow="Wyhodowane u nas" title="Nasze legendy" index="02" intro="Konie z naszej hodowli, dziś w sporcie i hodowli." />
               <Link href="/legendy" className="btn-ghost self-start !py-2.5 md:self-auto">Wszystkie legendy</Link>
             </div>
           </Reveal>
@@ -271,7 +271,7 @@ export default async function HomePage() {
               </dl>
             </div>
           </div>
-          <a href="#oferta-start" aria-hidden="true" tabIndex={-1} className="scroll-hint absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-1 text-ivory/70 md:flex">
+          <a href="#oferta-start" aria-hidden="true" tabIndex={-1} className="scroll-hint absolute bottom-5 right-6 z-10 hidden -translate-x-0 flex-col items-center gap-1 text-ivory/90 md:flex">
             <span className="text-[0.6rem] font-bold uppercase tracking-eyebrow">Przewiń</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </a>
@@ -302,15 +302,18 @@ export default async function HomePage() {
       {/* Baner pełnoekranowy: jezioro — oddech, natura, wielkość miejsca */}
       <section className="relative flex min-h-[72svh] items-center overflow-hidden bg-navy text-ivory md:min-h-[86svh]" aria-label="Stajnia nad wodą">
         <Parallax speed={0.12} className="absolute inset-0">
-          <Image
-            src="/images/weronika/jezioro.webp"
-            alt="Weronika Kosińska na kasztanowym koniu nad jeziorem wśród zieleni"
-            fill
-            sizes="100vw"
-            loading="lazy"
-            className="object-cover"
-            style={{ objectPosition: '50% 60%' }}
-          />
+          <picture>
+            <source media="(max-width: 767px)" srcSet="/images/weronika/jezioro-m.webp" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/weronika/jezioro.webp"
+              alt="Weronika Kosińska na kasztanowym koniu nad jeziorem wśród zieleni"
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+              style={{ objectPosition: '50% 60%' }}
+            />
+          </picture>
         </Parallax>
         <div className="absolute inset-0 bg-photo-scrim-strong" aria-hidden="true" />
         <div className="shell relative z-10 py-16">

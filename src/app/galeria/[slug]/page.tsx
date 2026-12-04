@@ -40,7 +40,7 @@ export default async function AlbumPage({ params }: { params: { slug: string } }
         <div className="shell py-8">
           <Breadcrumbs items={[{ name: 'Galeria', path: '/galeria' }, { name: album.title, path: `/galeria/${album.slug}` }]} />
           <h1 className="mt-6 text-display-lg font-light text-navy">{album.title}</h1>
-          <p className="mt-2 text-charcoal/60">
+          <p className="mt-2 text-charcoal/80">
             {album.images.length} zdjęć{album.date ? ` · ${formatDatePl(album.date)}` : ''}
           </p>
           {album.description && <p className="prose-lux mt-4">{album.description}</p>}

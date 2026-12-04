@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import { cn } from '@/lib/utils';
 
 export type HeroSlide = {
@@ -12,11 +11,10 @@ export type HeroSlide = {
   position?: string;
 };
 
-const DOT_LABELS = ['1', '2', '3', '4'];
-
 /**
- * Kinowy slider hero: crossfade + powolny zoom (Ken Burns), kropki,
- * pauza przy reduced-motion i po najechaniu. Czysty CSS + jeden timer.
+ * Kinowy slider hero: <picture> serwuje lekki plik na iPhone, pełny na
+ * MacBooka — jedna wersja na slajd, zero podwójnego pobierania.
+ * Crossfade + powolny zoom, kropki, swipe, pauza na hover.
  */
 export default function HeroSlider({
   slides,
@@ -44,6 +42,9 @@ export default function HeroSlider({
   return (
     <div
       className="absolute inset-0"
+      role="region"
+      aria-roledescription="karuzela"
+      aria-label="Weronika Kosińska w akcji"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
@@ -65,32 +66,25 @@ export default function HeroSlider({
               on ? 'z-[1] opacity-100' : 'z-0 opacity-0'
             )}
           >
-            {/* Mobilna miniatura: lżejszy plik na iPhone, ten sam kadr */}
-            <Image
-              src={s.srcMobile ?? s.src}
-              alt=""
-              aria-hidden="true"
-              fill
-              sizes="100vw"
-              priority={i === 0}
-              className="object-cover md:hidden"
-              style={{ objectPosition: s.position ?? '50% 35%' }}
-            />
-            <div className={cn('absolute inset-0 hidden md:block', on && 'animate-ken-burns')}>
-              <Image
-                src={s.src}
-                alt={on ? s.alt : ''}
-                fill
-                sizes="100vw"
-                priority={i === 0}
-                className="object-cover"
-                style={{ objectPosition: s.position ?? '50% 35%' }}
-              />
+            <div className={cn('absolute inset-0', on && 'animate-ken-burns')}>
+              <picture>
+                {s.srcMobile && <source media="(max-width: 767px)" srcSet={s.srcMobile} />}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={s.src}
+                  alt={on ? s.alt : ''}
+                  sizes="100vw"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={i === 0 ? 'high' : 'auto'}
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                  style={{ objectPosition: s.position ?? '50% 35%' }}
+                />
+              </picture>
             </div>
           </div>
         );
       })}
-      {/* Kropki postępu */}
       {slides.length > 1 && (
         <div className="absolute bottom-16 left-1/2 z-[3] flex -translate-x-1/2 items-center gap-2 md:bottom-8">
           {slides.map((s, i) => (
@@ -98,7 +92,7 @@ export default function HeroSlider({
               key={s.src}
               type="button"
               onClick={() => setActive(i)}
-              aria-label={`Slajd ${DOT_LABELS[i] ?? i + 1}: ${s.alt}`}
+              aria-label={`Slajd ${i + 1}: ${s.alt}`}
               aria-current={i === active}
               className={cn(
                 'h-2 rounded-full transition-all duration-500',
