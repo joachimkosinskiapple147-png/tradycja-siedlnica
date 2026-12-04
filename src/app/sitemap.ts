@@ -7,15 +7,13 @@ export const dynamic = 'force-dynamic';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [horses, albums, riders, stallions, legends, offers, settings] = await Promise.all([getHorses(), getAlbums(), getRiders(), getStallions(), getLegends(), getOffers(), getSiteSettings()]);
 
+  // Ukryte na życzenie (2026-12): /oferta, /jezdcy, /galeria nie trafiają do sitemap.
   const staticRoutes = [
     '',
     '/nasza-stajnia',
     '/konie',
     '/na-sprzedaz',
     ...(settings.show_success ? ['/sukcesy'] : []),
-    ...(settings.show_gallery ? ['/galeria'] : []),
-    '/oferta',
-    '/jezdcy',
     '/stanowka',
     '/legendy',
     '/kontakt',
@@ -34,16 +32,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  const albumRoutes = settings.show_gallery ? albums.map((a) => ({
-    url: `${SITE.url}/galeria/${a.slug}`,
-    lastModified: a.date ? new Date(a.date) : new Date(),
-    changeFrequency: 'monthly' as const,
-    priority: 0.4,
-  })) : [];
+  const albumRoutes: MetadataRoute.Sitemap = [];
 
-  const riderRoutes = riders.map((r) => ({ url: `${SITE.url}/jezdcy/${r.slug}`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 }));
+  const riderRoutes: MetadataRoute.Sitemap = [];
   const stallionRoutes = stallions.map((s) => ({ url: `${SITE.url}/stanowka/${s.slug}`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 }));
   const legendRoutes = legends.map((l) => ({ url: `${SITE.url}/legendy/${l.slug}`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 }));
-  const offerRoutes = offers.map((o) => ({ url: `${SITE.url}/oferta/${o.slug}`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 }));
+  const offerRoutes: MetadataRoute.Sitemap = [];
+  void offers; void riders; void albums;
   return [...staticRoutes, ...horseRoutes, ...riderRoutes, ...stallionRoutes, ...legendRoutes, ...offerRoutes, ...albumRoutes];
 }

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { getHorses } from '@/lib/data/queries';
 import { buildMetadata } from '@/lib/seo';
 import { PageHero, EmptyState } from '@/components/ui/Primitives';
@@ -31,6 +32,8 @@ export default async function NaSprzedazPage() {
         <div className="shell">
           <div className="mb-8 flex flex-wrap items-center gap-2">
             <span className="chip !border-brass/40 !text-brass-deep">Liczba koni: {sorted.length}</span>
+            <Link href="/konie" className="chip transition-colors hover:!border-navy hover:!text-navy">Wszystkie konie</Link>
+            <Link href="/stanowka" className="chip transition-colors hover:!border-navy hover:!text-navy">Stanówka →</Link>
           </div>
           {sorted.length === 0 ? (
             <EmptyState

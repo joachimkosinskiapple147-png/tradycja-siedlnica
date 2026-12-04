@@ -3,6 +3,7 @@ import Image from 'next/image';
 import type { Horse } from '@/lib/types';
 import { SEX_LABEL } from '@/lib/constants';
 import { StatusPill } from '@/components/ui/Primitives';
+import Tilt from '@/components/ui/Tilt';
 
 export default function HorseCard({ horse, priority = false }: { horse: Horse; priority?: boolean }) {
   const cover = horse.images.find((i) => i.is_cover) ?? horse.images[0];
@@ -13,9 +14,10 @@ export default function HorseCard({ horse, priority = false }: { horse: Horse; p
   ].filter(Boolean);
 
   return (
-    <Link href={`/konie/${horse.slug}`} className="group block">
+    <Link href={`/konie/${horse.slug}`} className="group block touch-manipulation active:scale-[0.99] transition-transform">
+      <Tilt className="h-full">
       <article className="flex h-full flex-col">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-beige-soft">
+        <div className="shine card-spectacular relative aspect-[4/5] overflow-hidden rounded-3xl bg-beige-soft">
           {cover ? (
             <Image
               src={cover.url}
@@ -42,19 +44,20 @@ export default function HorseCard({ horse, priority = false }: { horse: Horse; p
               <span className="shrink-0 text-[0.78rem] font-bold tabular-nums text-charcoal/55">{horse.height_cm} cm</span>
             )}
           </div>
-          <p className="mt-2 text-[0.84rem] font-semibold text-charcoal/65">{meta.join(' · ')}</p>
+          <p className="mt-2 text-[0.88rem] font-semibold text-charcoal/75">{meta.join(' · ')}</p>
           {horse.discipline && (
-            <p className="mt-1 text-[0.84rem] font-bold text-brass-deep">{horse.discipline}</p>
+            <p className="mt-1 text-[0.88rem] font-bold text-brass-deep">{horse.discipline}</p>
           )}
 
           <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-            <span className="text-[0.85rem] font-bold text-navy/80">{horse.price ?? 'Cena na zapytanie'}</span>
+            <span className="text-[0.9rem] font-bold text-navy/90">{horse.price ?? 'Cena na zapytanie'}</span>
             <span className="link-underline text-[0.75rem] font-semibold uppercase tracking-wide2 text-navy">
               Zobacz konia
             </span>
           </div>
         </div>
       </article>
+      </Tilt>
     </Link>
   );
 }

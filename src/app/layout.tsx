@@ -13,7 +13,6 @@ import { JsonLd, localBusinessJsonLd } from '@/lib/seo';
 import { getSiteSettings } from '@/lib/data/queries';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
-import MobileCTA from '@/components/layout/MobileCTA';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,9 +38,9 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: SITE.name,
       locale: SITE.locale,
       type: 'website',
-      images: [{ url: '/images/full/hero.webp', width: 1200, height: 800, alt: SITE.name }],
+      images: [{ url: '/images/weronika/hero-pomorskie.webp', width: 1440, height: 971, alt: SITE.name }],
     },
-    twitter: { card: 'summary_large_image', title, description, images: ['/images/full/hero.webp'] },
+    twitter: { card: 'summary_large_image', title, description, images: ['/images/weronika/hero-pomorskie.webp'] },
     icons: {
       icon: [{ url: '/images/brand/favicon-64.png', type: 'image/png' }],
       apple: '/images/brand/logo-badge-navy.png',
@@ -69,7 +68,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Header phone={settings.phone} phoneHref={settings.phone_href} visibility={{ showGallery: settings.show_gallery, showSuccess: settings.show_success }} />
         <main id="main">{children}</main>
         <Footer settings={settings} />
-        <MobileCTA phoneHref={settings.phone_href} />
         <JsonLd data={localBusinessJsonLd({ phoneHref: settings.phone_href, email: settings.email })} />
       </body>
     </html>

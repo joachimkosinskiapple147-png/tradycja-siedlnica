@@ -17,9 +17,7 @@ function visibleNav(settings: SiteSettings) {
   const extra = [
     ...(settings.show_gallery ? [GALLERY_NAV] : []),
   ];
-  const offerIdx = base.findIndex((i) => i.href === '/oferta');
-  if (!extra.length || offerIdx === -1) return [...base, ...extra];
-  return [...base.slice(0, offerIdx), ...extra, ...base.slice(offerIdx)];
+  return [...base, ...extra];
 }
 
 export default function Footer({ settings }: { settings: SiteSettings }) {
@@ -97,6 +95,10 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
             </p>
           )}
         </div>
+      </div>
+
+      <div className="overflow-hidden px-3 pt-4" aria-hidden="true">
+        <div className="footer-giant text-center">TRADYCJA</div>
       </div>
 
       <div className="border-t border-ivory/12">

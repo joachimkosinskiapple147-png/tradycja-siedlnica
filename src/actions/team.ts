@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { uniqueSlug } from '@/lib/slug';
+import { dbErr, dbHint } from '@/lib/dbError';
 
 async function requireUser() {
   const supabase = createClient();
@@ -77,7 +78,8 @@ export async function saveRider(_prev: ActionResult, fd: FormData): Promise<Acti
     }
   } catch (e) {
     console.error('[saveRider]', e);
-    return { ok: false, message: 'Nie udało się zapisać jeźdźca. Spróbuj zapisać ponownie.' };
+    const hintR = dbHint(e);
+    return { ok: false, message: `Nie udało się zapisać jeźdźca (${dbErr(e)}).${hintR ? ' ' + hintR : ''}` };
   }
 
   revalidatePath('/admin/jezdcy');
@@ -341,7 +343,8 @@ export async function saveLegend(_prev: ActionResult, fd: FormData): Promise<Act
     }
   } catch (e) {
     console.error('[saveLegend]', e);
-    return { ok: false, message: 'Nie udało się zapisać legendy. Spróbuj zapisać ponownie.' };
+    const hintL = dbHint(e);
+    return { ok: false, message: `Nie udało się zapisać legendy (${dbErr(e)}).${hintL ? ' ' + hintL : ''}` };
   }
 
   revalidatePath('/admin/legendy');

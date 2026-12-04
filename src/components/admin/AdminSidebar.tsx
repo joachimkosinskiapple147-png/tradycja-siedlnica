@@ -6,15 +6,18 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { signOut } from '@/actions/admin';
+import { ADMIN_VERSION } from '@/lib/constants';
 
+// Ukryte na życzenie (12.2026): Jeźdźcy, Galeria, Oferta nie pokazują się
+// w menu ani na stronie. Trasy i dane zostają — aby przywrócić, odkomentuj.
 const LINKS = [
   { href: '/admin', label: 'Pulpit', exact: true },
   { href: '/admin/konie', label: 'Konie' },
-  { href: '/admin/jezdcy', label: 'Jeźdźcy' },
+  // { href: '/admin/jezdcy', label: 'Jeźdźcy' },
   { href: '/admin/stanowka', label: 'Stanówka' },
   { href: '/admin/legendy', label: 'Legendy' },
-  { href: '/admin/galeria', label: 'Galeria' },
-  { href: '/admin/oferta', label: 'Oferta' },
+  // { href: '/admin/galeria', label: 'Galeria' },
+  // { href: '/admin/oferta', label: 'Oferta' },
   { href: '/admin/nasza-stajnia', label: 'Nasza stajnia' },
   { href: '/admin/strona-glowna', label: 'Strona główna' },
   { href: '/admin/ustawienia', label: 'Ustawienia' },
@@ -78,6 +81,9 @@ export default function AdminSidebar({ email, unread }: { email?: string; unread
           </nav>
 
           <div className="border-t border-ivory/12 px-4 py-4">
+            <p className="mb-3 text-center text-[0.62rem] uppercase tracking-eyebrow text-ivory/35">
+              Panel v{ADMIN_VERSION} · rodowód-foto
+            </p>
             {email && <p className="mb-3 truncate text-[0.72rem] text-ivory/50">{email}</p>}
             <div className="flex items-center gap-2">
               <Link href="/" className="flex-1 rounded-sm border border-ivory/20 px-3 py-2 text-center text-[0.72rem] uppercase tracking-wide2 text-ivory/80 hover:bg-ivory/10">

@@ -68,6 +68,7 @@ export default function OfferAdminTable({ offers }: { offers: Offer[] }) {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-2">
+                    <Link href={`/oferta/${o.slug}`} target="_blank" className="rounded-sm border border-navy/15 px-2.5 py-1.5 text-[0.72rem] text-navy hover:bg-cream">Podgląd</Link>
                     <Link href={`/admin/oferta/${o.id}`} className="rounded-sm border border-navy/15 px-2.5 py-1.5 text-[0.72rem] text-navy hover:bg-cream">Edytuj</Link>
                     <button
                       type="button"

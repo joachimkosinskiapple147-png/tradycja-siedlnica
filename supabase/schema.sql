@@ -49,7 +49,7 @@ create table if not exists public.horses (
   name           text not null,
   full_name      text,
   status         text not null default 'na_sprzedaz'
-                 check (status in ('na_sprzedaz','zarezerwowany','sprzedany','niedostepny')),
+                 check (status in ('na_sprzedaz','zarezerwowany','sprzedany','stajenny','niedostepny')),
   publish        text not null default 'szkic'
                  check (publish in ('szkic','opublikowany','ukryty')),
   featured       boolean not null default false,
@@ -57,7 +57,7 @@ create table if not exists public.horses (
   birth_year     integer,
   birth_date     date,
   sex            text not null default 'walach'
-                 check (sex in ('ogier','klacz','walach','zrebak')),
+                 check (sex in ('ogier','klacz','walach')),
   breed          text,
   color          text,
   height_cm      integer,
@@ -115,7 +115,9 @@ create table if not exists public.horse_pedigree (
   damsire    text,
   sire_line  text,
   dam_line   text,
-  notes      text
+  notes      text,
+  image_url  text,
+  image_alt  text
 );
 
 -- ============================================================================

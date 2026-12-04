@@ -6,6 +6,7 @@ import { isAdmin } from '@/lib/supabase/admin';
 import PreviewBanner from '@/components/admin/PreviewBanner';
 import { buildMetadata } from '@/lib/seo';
 import { Breadcrumbs } from '@/components/ui/Primitives';
+import AchievementsTimeline from '@/components/site/AchievementsTimeline';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,9 +68,13 @@ export default async function RiderPage({ params }: { params: { slug: string } }
               <span className="eyebrow">Profil jeźdźca</span>
               <div className="mt-3 flex flex-wrap gap-2">
                 {rider.experience && <span className="chip">{rider.experience}</span>}
-                {rider.achievements && <span className="chip !border-brass/40 !text-brass-deep">{rider.achievements}</span>}
               </div>
               {rider.description && <p className="prose-lux mt-4 whitespace-pre-line font-medium !text-navy/90">{rider.description}</p>}
+              {rider.achievements && (
+                <div className="mt-5">
+                  <AchievementsTimeline raw={rider.achievements} />
+                </div>
+              )}
             </div>
 
             <div className="card-app !rounded-3xl p-5">

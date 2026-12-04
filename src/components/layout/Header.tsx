@@ -21,9 +21,7 @@ function visibleNav(visibility?: NavVisibility) {
   const extra = [
     ...(visibility?.showGallery ? [GALLERY_NAV] : []),
   ];
-  const offerIdx = base.findIndex((i) => i.href === '/oferta');
-  if (!extra.length || offerIdx === -1) return [...base, ...extra];
-  return [...base.slice(0, offerIdx), ...extra, ...base.slice(offerIdx)];
+  return [...base, ...extra];
 }
 
 export default function Header({ phone, phoneHref, visibility }: { phone: string; phoneHref: string; visibility?: NavVisibility }) {
@@ -94,6 +92,12 @@ export default function Header({ phone, phoneHref, visibility }: { phone: string
               Konie
             </Link>
             <Link href="/stanowka" className="btn-brass hidden !px-4 !py-2.5 text-[0.74rem] lg:inline-flex">
+              Stanówka
+            </Link>
+            <Link href="/konie" className="btn-primary !px-3 !py-2 text-[0.68rem] md:hidden" aria-label="Konie">
+              Konie
+            </Link>
+            <Link href="/stanowka" className="btn-brass !px-3 !py-2 text-[0.68rem] lg:hidden" aria-label="Stanówka">
               Stanówka
             </Link>
             <button

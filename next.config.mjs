@@ -24,6 +24,19 @@ const nextConfig = {
       { protocol: 'https', hostname: 'img.youtube.com' },
     ],
   },
+  // Ukryte na życzenie (12.2026): publiczne /oferta, /galeria, /jezdcy nie
+  // wyświetlają się — przekierowanie na stronę główną (tymczasowe, 307,
+  // żeby dało się przywrócić bez czyszczenia cache). Panel /admin/* działa dalej.
+  async redirects() {
+    return [
+      { source: '/oferta', destination: '/', permanent: false },
+      { source: '/oferta/:path*', destination: '/', permanent: false },
+      { source: '/galeria', destination: '/', permanent: false },
+      { source: '/galeria/:path*', destination: '/', permanent: false },
+      { source: '/jezdcy', destination: '/', permanent: false },
+      { source: '/jezdcy/:path*', destination: '/', permanent: false },
+    ];
+  },
   // Ostrzeżenia dostępności i bezpieczeństwa nagłówków.
   async headers() {
     return [

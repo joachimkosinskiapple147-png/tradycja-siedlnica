@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { getHorses } from '@/lib/data/queries';
+import { getHorses, getHorseFilterOptions } from '@/lib/data/queries';
 import { buildMetadata } from '@/lib/seo';
 import { PageHero, EmptyState } from '@/components/ui/Primitives';
 import HorseCard from '@/components/site/HorseCard';
+import HorseFilters from '@/components/site/HorseFilters';
 import Reveal from '@/components/ui/Reveal';
 
 export const dynamic = 'force-dynamic';
@@ -21,12 +22,35 @@ export default async function HorsesPage({
 }: {
   searchParams: Record<string, string | undefined>;
 }) {
+  // Spójność z panelem: Konie = wszystkie OPUBLIKOWANE (każdy status).
+  // Na sprzedaż = tylko status na_sprzedaz (osobna zakładka /na-sprzedaz).
   const all = await getHorses();
-  const sorted = [...all].sort((a, b) => Number(b.featured) - Number(a.featured) || a.position - b.position);
+  const { breeds, disciplines } = getHorseFilterOptions(all);
+  const filtered = await getHorses({
+    status: searchParams.status,
+    sex: searchParams.sex,
+    breed: searchParams.breed,
+    discipline: searchParams.discipline,
+    search: searchParams.search,
+  });
+
+  const sort = searchParams.sort ?? '';
+  const sorted = [...filtered].sort((a, b) => {
+    if (sort === 'name') return a.name.localeCompare(b.name, 'pl');
+    if (sort === 'new') return (b.birth_year ?? 0) - (a.birth_year ?? 0);
+    if (sort === 'old') return (a.birth_year ?? 9999) - (b.birth_year ?? 9999);
+    return Number(b.featured) - Number(a.featured) || a.position - b.position;
+  });
+
+  const hasFilters = Boolean(
+    searchParams.status || searchParams.sex || searchParams.breed ||
+    searchParams.discipline || searchParams.search || searchParams.sort
+  );
 
   const page = Math.max(1, Number(searchParams.strona ?? 1) || 1);
   const totalPages = Math.max(1, Math.ceil(sorted.length / PER_PAGE));
-  const pageItems = sorted.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const safePage = Math.min(page, totalPages);
+  const pageItems = sorted.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
 
   return (
     <>
@@ -39,15 +63,22 @@ export default async function HorsesPage({
         crumbs={[{ name: 'Konie', path: '/konie' }]}
       />
 
+      <HorseFilters breeds={breeds} disciplines={disciplines} total={sorted.length} />
+
+      <div className="border-b border-navy/12 bg-cream">
+        <div className="shell-wide flex flex-wrap items-center justify-center gap-2 py-3.5">
+          <Link href="/konie" className="chip !border-navy !bg-navy !text-ivory">Konie sportowe</Link>
+          <Link href="/na-sprzedaz" className="chip transition-colors hover:!border-navy hover:!text-navy">Na sprzedaż →</Link>
+          <Link href="/stanowka" className="chip transition-colors hover:!border-navy hover:!text-navy">Stanówka →</Link>
+        </div>
+      </div>
+
       <section className="bg-ivory py-section">
         <div className="shell">
-          <div className="mb-8 flex flex-wrap items-center gap-2">
-            <span className="chip !border-brass/40 !text-brass-deep">Liczba koni: {sorted.length}</span>
-          </div>
           {pageItems.length === 0 ? (
             <EmptyState
-              title="Brak koni w katalogu"
-              message="Skontaktuj się z nami — chętnie pomożemy dobrać konia."
+              title={hasFilters ? 'Brak koni dla tych filtrów' : 'Brak koni w katalogu'}
+              message={hasFilters ? 'Zmień lub wyczyść filtry powyżej.' : 'Skontaktuj się z nami — chętnie pomożemy dobrać konia.'}
               action={{ label: 'Kontakt', href: '/kontakt' }}
             />
           ) : (
@@ -62,18 +93,18 @@ export default async function HorsesPage({
 
               {totalPages > 1 && (
                 <nav aria-label="Paginacja" className="mt-16 flex items-center justify-center gap-2">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
                     <Link
-                      key={p}
-                      href={p === 1 ? '/konie' : `/konie?strona=${p}`}
-                      aria-current={p === page ? 'page' : undefined}
+                      key={pg}
+                      href={pg === 1 ? '/konie' : `/konie?strona=${pg}`}
+                      aria-current={pg === safePage ? 'page' : undefined}
                       className={
-                        p === page
+                        pg === safePage
                           ? 'inline-flex h-11 w-11 items-center justify-center bg-navy text-ivory'
                           : 'inline-flex h-11 w-11 items-center justify-center border border-navy/20 text-navy hover:bg-navy hover:text-ivory'
                       }
                     >
-                      {p}
+                      {pg}
                     </Link>
                   ))}
                 </nav>

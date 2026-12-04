@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { uniqueSlug } from '@/lib/slug';
+import { dbErr, dbHint } from '@/lib/dbError';
 
 async function requireUser() {
   const supabase = createClient();
@@ -61,7 +62,8 @@ export async function saveOffer(_prev: ActionResult, fd: FormData): Promise<Acti
     }
   } catch (e) {
     console.error('[saveOffer]', e);
-    return { ok: false, message: 'Nie udało się zapisać oferty. Spróbuj zapisać ponownie.' };
+    const hint = dbHint(e);
+    return { ok: false, message: `Nie udało się zapisać oferty (${dbErr(e)}).${hint ? ' ' + hint : ''}` };
   }
 
   revalidatePath('/admin/oferta');

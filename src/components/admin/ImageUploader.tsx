@@ -42,10 +42,13 @@ export default function ImageUploader({
         setPending((p) => p.map((x) => (x.key === key ? { ...x, progress: pct } : x)))
       )
         .then((url) => {
-          onChange((prev) => [...prev, { url, alt: '', caption: '' }]);
+          // Automatyczny alt z nazwy pliku — szybsze dodawanie, lepsze SEO od razu.
+          const autoAlt = file.name.replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ').trim();
+          onChange((prev) => [...prev, { url, alt: autoAlt, caption: '' }]);
         })
-        .catch(() => {
-          setPending((p) => p.map((x) => (x.key === key ? { ...x, error: 'Błąd wgrywania' } : x)));
+        .catch((err: unknown) => {
+          const msg = err instanceof Error ? err.message : 'Błąd wgrywania';
+          setPending((p) => p.map((x) => (x.key === key ? { ...x, error: msg.slice(0, 220) } : x)));
           return;
         })
         .finally(() => {

@@ -5,9 +5,10 @@ import { getStallions, getStallionBySlug } from '@/lib/data/queries';
 import { isAdmin } from '@/lib/supabase/admin';
 import PreviewBanner from '@/components/admin/PreviewBanner';
 import { buildMetadata } from '@/lib/seo';
-import { Breadcrumbs, Ornament } from '@/components/ui/Primitives';
+import { Breadcrumbs } from '@/components/ui/Primitives';
 import HorseGallery from '@/components/site/HorseGallery';
 import PedigreeDisplay from '@/components/site/PedigreeDisplay';
+import AchievementsTimeline from '@/components/site/AchievementsTimeline';
 import VideoEmbed from '@/components/site/VideoEmbed';
 
 export const dynamic = 'force-dynamic';
@@ -70,14 +71,13 @@ export default async function StallionPage({ params }: { params: { slug: string 
               </div>
               {s.description && <p className="prose-lux mt-4 whitespace-pre-line font-medium !text-navy/90">{s.description}</p>}
               {s.achievements && (
-                <div className="mt-4 rounded-3xl border border-brass/30 bg-brass/8 p-4">
-                  <Ornament />
-                  <p className="mt-2 font-display text-[1.02rem] font-bold leading-snug text-brass-deep">{s.achievements}</p>
+                <div className="mt-5">
+                  <AchievementsTimeline raw={s.achievements} />
                 </div>
               )}
             </div>
 
-            {s.pedigree && (s.pedigree.sire || s.pedigree.dam || s.pedigree.notes) && (
+            {s.pedigree && (s.pedigree.sire || s.pedigree.dam || s.pedigree.damsire || s.pedigree.notes || s.pedigree.image_url) && (
               <div className="card-app animate-rise !rounded-3xl p-5 sm:p-6">
                 <span className="eyebrow">Rodzice · hodowla</span>
                 <h2 className="mt-2 font-display text-2xl font-bold text-navy">Rodowód</h2>

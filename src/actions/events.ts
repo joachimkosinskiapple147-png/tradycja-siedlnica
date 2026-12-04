@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { uniqueSlug } from '@/lib/slug';
+import { dbErr, dbHint } from '@/lib/dbError';
 import { extractYouTubeId } from '@/lib/youtube';
 
 async function requireUser() {
@@ -96,7 +97,8 @@ export async function saveEvent(_prev: ActionResult, fd: FormData): Promise<Acti
     }
   } catch (e) {
     console.error('[saveEvent]', e);
-    return { ok: false, message: 'Nie udało się zapisać wydarzenia. Spróbuj zapisać ponownie.' };
+    const hint = dbHint(e);
+    return { ok: false, message: `Nie udało się zapisać wydarzenia (${dbErr(e)}).${hint ? ' ' + hint : ''}` };
   }
 
   revalidatePath('/admin/wydarzenia');

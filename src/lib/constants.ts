@@ -22,32 +22,43 @@ export const SITE = {
   locale: 'pl_PL',
 } as const;
 
+// WAŻNE (2026-12): zakładki Galeria / Oferta / Jeźdźcy są tymczasowo ukryte
+// na życzenie właściciela. Strony i panel admina nadal istnieją (da się je
+// przywrócić jednym wpisem poniżej), ale nie ma ich w nawigacji, stopce,
+// sitemap ani na stronie głównej.
 export const NAV = [
   { label: 'Strona główna', href: '/' },
   { label: 'Nasza stajnia', href: '/nasza-stajnia' },
   { label: 'Konie', href: '/konie' },
   { label: 'Na sprzedaż', href: '/na-sprzedaz' },
-  { label: 'Jeźdźcy', href: '/jezdcy' },
   { label: 'Stanówka', href: '/stanowka' },
   { label: 'Legendy', href: '/legendy' },
   { label: 'Sukcesy', href: '/sukcesy' },
-  { label: 'Oferta', href: '/oferta' },
   { label: 'Kontakt', href: '/kontakt' },
 ] as const;
+// Aby przywrócić ukryte zakładki, dodaj z powrotem:
+//   { label: 'Jeźdźcy', href: '/jezdcy' },
+//   { label: 'Oferta', href: '/oferta' },
+// oraz GALLERY_NAV w visibleNav (Header/MobileNav/Footer).
 
 export const GALLERY_NAV = { label: 'Galeria', href: '/galeria' } as const;
+
+// Wersja panelu — widoczna na dole paska admina, żeby od razu było widać,
+// czy to jest nowe wdrożenie. Podbijaj przy każdej paczce zmian w panelu.
+export const ADMIN_VERSION = '2.4';
 
 export const HORSE_STATUS = {
   na_sprzedaz: { label: 'Na sprzedaż', dot: 'bg-forest', tone: 'border-forest/40 text-forest' },
   zarezerwowany: { label: 'Zarezerwowany', dot: 'bg-brass', tone: 'border-brass/50 text-brass-deep' },
   sprzedany: { label: 'Sprzedany', dot: 'bg-navy/40', tone: 'border-navy/25 text-navy/55' },
+  stajenny: { label: 'Stajenny', dot: 'bg-navy', tone: 'border-navy/30 text-navy/80' },
   niedostepny: { label: 'Niedostępny', dot: 'bg-charcoal/40', tone: 'border-charcoal/25 text-charcoal/55' },
 } as const;
 
 export type HorseStatus = keyof typeof HORSE_STATUS;
 
 export const SEX_LABEL: Record<string, string> = {
-  ogier: 'Ogier', klacz: 'Klacz', walach: 'Wałach', zrebak: 'Źrebak',
+  ogier: 'Ogier', klacz: 'Klacz', walach: 'Wałach',
 };
 
 export const VIDEO_CATEGORY_LABEL: Record<string, string> = {

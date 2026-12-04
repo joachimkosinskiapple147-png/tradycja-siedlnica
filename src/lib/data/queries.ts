@@ -48,7 +48,7 @@ const HORSE_SELECT =
   '*, horse_images(*), horse_videos(*), horse_pedigree(*)';
 
 function mapHorseRow(row: any): Horse {
-  const images = (row.horse_images ?? [])
+  const allImages = (row.horse_images ?? [])
     .map((i: any) => ({
       id: i.id,
       url: i.url,
@@ -57,7 +57,12 @@ function mapHorseRow(row: any): Horse {
       caption: i.caption ?? undefined,
       position: i.position ?? 0,
       is_cover: i.is_cover ?? false,
-    }))
+    }));
+  // Zapasowe zdjęcie rodowodu (podpis „rodowod") — nie pokazujemy w galerii,
+  // tylko jako tablicę w sekcji rodowodu. Działa bez migracji 0002.
+  const rodowodMarker = allImages.find((i: any) => i.caption === 'rodowod');
+  const images = allImages
+    .filter((i: any) => i.caption !== 'rodowod')
     .sort((a: any, b: any) => a.position - b.position);
 
   const videos = (row.horse_videos ?? [])
@@ -107,8 +112,12 @@ function mapHorseRow(row: any): Horse {
           sire_line: ped.sire_line ?? undefined,
           dam_line: ped.dam_line ?? undefined,
           notes: ped.notes ?? undefined,
+          image_url: ped.image_url ?? rodowodMarker?.url ?? undefined,
+          image_alt: ped.image_alt ?? rodowodMarker?.alt ?? undefined,
         }
-      : undefined,
+      : rodowodMarker
+        ? { image_url: rodowodMarker.url, image_alt: rodowodMarker.alt ?? undefined }
+        : undefined,
     images,
     videos,
     seo_title: row.seo_title ?? undefined,

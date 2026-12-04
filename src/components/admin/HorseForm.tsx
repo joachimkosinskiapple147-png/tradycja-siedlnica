@@ -6,9 +6,11 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { Horse, VideoCategory } from '@/lib/types';
 import { HORSE_STATUS, SEX_LABEL, VIDEO_CATEGORY_LABEL, VIDEO_CATEGORIES } from '@/lib/constants';
-import { saveHorse } from '@/actions/admin';
+import { deleteHorse, saveHorse } from '@/actions/admin';
 import { SubmitButton } from '@/components/site/FormBits';
 import ImageUploader, { type ImageRow } from '@/components/admin/ImageUploader';
+import SingleImageField from '@/components/admin/SingleImageField';
+import AchievementsEditor from '@/components/admin/AchievementsEditor';
 import VideoEmbed from '@/components/site/VideoEmbed';
 import { extractYouTubeId } from '@/lib/youtube';
 
@@ -65,6 +67,14 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
       publish: v.publish,
     })) ?? []
   );
+  // Zdjęcie tablicy rodowodowej (drzewo genealogiczne) — to naprawia „nie działa rodowód".
+  const [pedImageUrl, setPedImageUrl] = useState(horse?.pedigree?.image_url ?? '');
+  const [pedImageAlt, setPedImageAlt] = useState(horse?.pedigree?.image_alt ?? '');
+  // Widoczność na żywo: panel pokazuje DOKŁADNIE gdzie koń się pojawi.
+  // Nowy koń domyślnie OPUBLIKOWANY (wcześniej szkic znikał ze strony i „robił awanturę").
+  const [pub, setPub] = useState<string>(horse?.publish ?? 'opublikowany');
+  const [st, setSt] = useState<string>(horse?.status ?? 'na_sprzedaz');
+  const [feat, setFeat] = useState(!!horse?.featured);
 
   const moveVideo = (i: number, dir: number) => {
     const next = [...videos];
@@ -91,6 +101,8 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
           <input type="hidden" name="image_caption" value={img.caption ?? ''} />
         </span>
       ))}
+      <input type="hidden" name="ped_image_url" value={pedImageUrl} />
+      <input type="hidden" name="ped_image_alt" value={pedImageAlt} />
       {/* Filmy — ukryte pola */}
       {videos.map((v, i) => (
         <span key={i}>
@@ -103,7 +115,7 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
       ))}
 
       {state.message && (
-        <p className={`border px-4 py-3 text-sm ${state.ok ? 'border-forest/40 bg-forest/5 text-forest' : 'border-red-300 bg-red-50 text-red-700'}`}>
+        <p className={`border px-4 py-3 text-sm ${!state.ok ? 'border-red-300 bg-red-50 text-red-700' : state.message.includes('Uwaga') ? 'border-amber-500/60 bg-amber-50 text-amber-900' : 'border-forest/40 bg-forest/5 text-forest'}`}>
           {state.message}
         </p>
       )}
@@ -132,8 +144,8 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
               <L label="Data urodzenia">
                 <input name="birth_date" type="date" defaultValue={horse?.birth_date ?? ''} className={inputCls} />
               </L>
-              <L label="Płeć">
-                <select name="sex" defaultValue={horse?.sex ?? 'walach'} className={inputCls}>
+              <L label="Płeć (ogier / klacz / wałach)">
+                <select name="sex" defaultValue={(horse?.sex as string) === 'zrebak' ? 'ogier' : (horse?.sex ?? 'walach')} className={inputCls}>
                   {Object.entries(SEX_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
               </L>
@@ -161,10 +173,12 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
               <L label="Stan treningu">
                 <input name="training_state" defaultValue={horse?.training_state ?? ''} className={inputCls} />
               </L>
-              <L label="Osiągnięcia">
-                <input name="achievements" defaultValue={horse?.achievements ?? ''} className={inputCls} />
-              </L>
+
             </div>
+          </Section>
+
+          <Section title="Osiągnięcia — oś czasu">
+            <AchievementsEditor initial={horse?.achievements} />
           </Section>
 
           <Section title="Zdjęcia">
@@ -172,7 +186,7 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
               Wgraj jedno lub wiele zdjęć bezpośrednio z komputera. Pierwsze zdjęcie na liście jest
               zdjęciem głównym (okładką) — użyj strzałek lub „Ustaw jako główne”, aby zmienić kolejność.
             </p>
-            <ImageUploader images={images} onChange={setImages} folder={`horses/nowy`} />
+            <ImageUploader images={images} onChange={setImages} folder={`horses/${horse?.slug ?? 'nowy'}`} />
           </Section>
 
           <Section title="Filmy z YouTube">
@@ -260,15 +274,34 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
             </button>
           </Section>
 
-          <Section title="Rodowód">
+          <Section title="Rodowód — drzewo genealogiczne">
+            <p className="text-[0.8rem] text-charcoal/60">
+              Wpisz dane tekstowe <strong>i wgraj zdjęcie tablicy rodowodowej</strong>. Zdjęcie pokaże się
+              publicznie pod danymi, na karcie konia. Kliknięcie powiększa je na pełny ekran.
+            </p>
             <div className="grid gap-4 sm:grid-cols-2">
-              <L label="Ojciec"><input name="ped_sire" defaultValue={horse?.pedigree?.sire ?? ''} className={inputCls} /></L>
-              <L label="Matka"><input name="ped_dam" defaultValue={horse?.pedigree?.dam ?? ''} className={inputCls} /></L>
+              <L label="Ojciec"><input name="ped_sire" defaultValue={horse?.pedigree?.sire ?? ''} className={inputCls} placeholder="np. Cornet Obolensky" /></L>
+              <L label="Matka"><input name="ped_dam" defaultValue={horse?.pedigree?.dam ?? ''} className={inputCls} placeholder="np. Wega po ..." /></L>
               <L label="Ojciec matki"><input name="ped_damsire" defaultValue={horse?.pedigree?.damsire ?? ''} className={inputCls} /></L>
               <L label="Linia ojca"><input name="ped_sire_line" defaultValue={horse?.pedigree?.sire_line ?? ''} className={inputCls} /></L>
               <L label="Linia matki"><input name="ped_dam_line" defaultValue={horse?.pedigree?.dam_line ?? ''} className={inputCls} /></L>
               <L label="Uwagi"><input name="ped_notes" defaultValue={horse?.pedigree?.notes ?? ''} className={inputCls} /></L>
             </div>
+            <SingleImageField
+              label="Zdjęcie rodowodu (tablica / drzewo genealogiczne)"
+              url={pedImageUrl}
+              alt={pedImageAlt}
+              onUrlChange={setPedImageUrl}
+              onAltChange={setPedImageAlt}
+              folder={`horses/${horse?.slug ?? 'nowy'}/rodowod`}
+            />
+            {pedImageUrl && (
+              <div className="overflow-hidden rounded-2xl border border-navy/10 bg-cream">
+                <p className="px-4 pt-3 text-[0.68rem] font-bold uppercase tracking-wide2 text-charcoal/55">Podgląd rodowodu — tak zobaczy go klient:</p>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={pedImageUrl} alt={pedImageAlt || 'Podgląd tablicy rodowodowej'} className="max-h-96 w-full object-contain bg-ivory" />
+              </div>
+            )}
           </Section>
 
           <Section title="SEO">
@@ -280,16 +313,29 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
         {/* Panel boczny — publikacja */}
         <div className="space-y-6">
           <div className="sticky top-6 space-y-6">
-            <Section title="Publikacja">
-              <L label="Status publikacji">
-                <select name="publish" defaultValue={horse?.publish ?? 'szkic'} className={inputCls}>
-                  <option value="szkic">Szkic (ukryty)</option>
-                  <option value="opublikowany">Opublikowany</option>
+            <Section title="Publikacja — gdzie koń się pokaże">
+              <div className="rounded-2xl border border-brass/40 bg-brass/10 px-4 py-3 text-[0.78rem] leading-relaxed text-charcoal/80">
+                {pub === 'opublikowany' ? (
+                  <>
+                    <p className="font-bold text-forest">✓ Widoczny w zakładce Konie.</p>
+                    {st === 'na_sprzedaz'
+                      ? <p className="mt-0.5 font-bold text-forest">✓ Widoczny w zakładce Na sprzedaż.</p>
+                      : <p className="mt-0.5">– Nie ma go w Na sprzedaż (status: {HORSE_STATUS[st as keyof typeof HORSE_STATUS]?.label}).</p>}
+                    {feat && <p className="mt-0.5">★ Wyróżniony — pokaże się też na stronie głównej.</p>}
+                  </>
+                ) : (
+                  <p className="font-bold text-amber-700">Ukryty (szkic) — nikt na stronie go nie zobaczy. Podgląd działa tylko dla Ciebie, w nowej karcie.</p>
+                )}
+              </div>
+              <L label="Widoczność (publikacja)">
+                <select name="publish" value={pub} onChange={(e) => setPub(e.target.value)} className={inputCls}>
+                  <option value="opublikowany">Opublikowany (widoczny)</option>
+                  <option value="szkic">Szkic (ukryty, roboczy)</option>
                   <option value="ukryty">Ukryty</option>
                 </select>
               </L>
-              <L label="Status konia">
-                <select name="status" defaultValue={horse?.status ?? 'na_sprzedaz'} className={inputCls}>
+              <L label="Status konia (decyduje o zakładce Na sprzedaż)">
+                <select name="status" value={st} onChange={(e) => setSt(e.target.value)} className={inputCls}>
                   {Object.entries(HORSE_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                 </select>
               </L>
@@ -300,20 +346,42 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
                 <input name="position" type="number" defaultValue={horse?.position ?? 0} className={inputCls} />
               </L>
               <label className="flex items-center gap-2.5 pt-1 text-sm text-charcoal/80">
-                <input type="checkbox" name="featured" defaultChecked={horse?.featured} className="h-4 w-4 accent-forest" />
+                <input type="checkbox" name="featured" checked={feat} onChange={(e) => setFeat(e.target.checked)} className="h-4 w-4 accent-forest" />
                 Wyróżnij na stronie głównej
               </label>
             </Section>
 
-            {horse && (
-              <Link href={`/konie/${horse.slug}`} target="_blank" className="btn-ghost block text-center">
-                Podgląd na stronie
-              </Link>
+            {horse ? (
+              <div className="space-y-2">
+                <Link href={`/konie/${horse.slug}`} target="_blank" className="btn-ghost block text-center">
+                  Podgląd na stronie ↗
+                </Link>
+                <p className="text-center text-[0.72rem] leading-relaxed text-charcoal/55">
+                  Podgląd działa także dla szkicu — otwiera się w nowej karcie tylko dla Ciebie (gość widzi wtedy 404).
+                </p>
+              </div>
+            ) : (
+              <p className="border border-dashed border-navy/20 bg-cream/60 px-4 py-3 text-center text-[0.75rem] leading-relaxed text-charcoal/60">
+                Podgląd pojawi się po pierwszym zapisaniu — kliknij „Utwórz konia”, potem wrócisz tu z przyciskiem podglądu.
+              </p>
             )}
 
             <div className="flex flex-col gap-3">
               <SubmitButton label={horse ? 'Zapisz zmiany' : 'Utwórz konia'} />
               <Link href="/admin/konie" className="btn-ghost text-center">Anuluj</Link>
+              {horse && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirm(`Usunąć całego konia „${horse.name}" wraz ze zdjęciami, filmami i rodowodem? Tej operacji nie można cofnąć.`)) {
+                      deleteHorse(horse.id).then(() => router.push('/admin/konie'));
+                    }
+                  }}
+                  className="rounded-full border border-red-300 px-5 py-2.5 text-center text-[0.78rem] font-bold uppercase tracking-wide2 text-red-600 transition hover:bg-red-50 active:scale-[0.98]"
+                >
+                  Usuń całego konia
+                </button>
+              )}
             </div>
           </div>
         </div>

@@ -8,6 +8,7 @@ import type { Stallion } from '@/lib/types';
 import { saveStallion } from '@/actions/team';
 import { SubmitButton } from '@/components/site/FormBits';
 import SingleImageField from '@/components/admin/SingleImageField';
+import AchievementsEditor from '@/components/admin/AchievementsEditor';
 import ImageUploader, { type ImageRow } from '@/components/admin/ImageUploader';
 import VideoEmbed from '@/components/site/VideoEmbed';
 import { extractYouTubeId } from '@/lib/youtube';
@@ -123,9 +124,10 @@ export default function StallionForm({ stallion }: { stallion?: Stallion }) {
             <L label="Opis">
               <textarea name="description" rows={5} defaultValue={stallion?.description ?? ''} className={inputCls} />
             </L>
-            <L label="Osiągnięcia">
-              <textarea name="achievements" rows={2} defaultValue={stallion?.achievements ?? ''} className={inputCls} />
-            </L>
+            <div className="rounded-2xl border border-navy/12 bg-cream/60 p-4">
+              <span className="block text-[0.7rem] uppercase tracking-wide2 text-charcoal/60">Osiągnięcia — oś czasu</span>
+              <div className="mt-3"><AchievementsEditor initial={stallion?.achievements} /></div>
+            </div>
           </Section>
 
           <Section title="Rodowód">

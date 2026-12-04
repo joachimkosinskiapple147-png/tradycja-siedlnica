@@ -7,7 +7,7 @@ export function EventCard({ event }: { event: EventItem }) {
   const upcoming = isUpcoming(event.date);
   return (
     <Link href={`/wydarzenia/${event.slug}`} className="group block">
-      <article className="card-app card-lift overflow-hidden">
+      <article className="shine card-app card-lift card-spectacular overflow-hidden">
         <div className="relative aspect-[3/2] overflow-hidden bg-beige-soft">
           <Image
             src={event.cover.url}
@@ -39,7 +39,7 @@ export function EventCard({ event }: { event: EventItem }) {
 export function OfferCard({ offer }: { offer: Offer }) {
   return (
     <Link href={`/oferta/${offer.slug}`} className="group block">
-    <article className="card-app card-lift flex h-full flex-col overflow-hidden">
+    <article className="card-app card-lift card-spectacular flex h-full flex-col overflow-hidden">
       <div className="relative aspect-[16/10] overflow-hidden">
         <Image
           src={offer.image.url}
@@ -68,7 +68,7 @@ export function GalleryAlbumCard({ album }: { album: Album }) {
   return (
     <Link href={`/galeria/${album.slug}`} className="group block">
       <article>
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-beige-soft">
+        <div className="shine relative aspect-[4/3] overflow-hidden rounded-[20px] bg-beige-soft">
           <Image
             src={album.cover.url}
             alt={album.cover.alt}

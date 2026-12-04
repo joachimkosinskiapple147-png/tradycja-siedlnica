@@ -8,6 +8,7 @@ import type { Rider } from '@/lib/types';
 import { saveRider } from '@/actions/team';
 import { SubmitButton } from '@/components/site/FormBits';
 import SingleImageField from '@/components/admin/SingleImageField';
+import AchievementsEditor from '@/components/admin/AchievementsEditor';
 
 const inputCls =
   'w-full border border-navy/20 bg-white px-3 py-2.5 text-sm text-navy outline-none focus:border-brass';
@@ -75,9 +76,10 @@ export default function RiderForm({ rider }: { rider?: Rider }) {
             <L label="Telefon (opcjonalnie)">
               <input name="phone" defaultValue={rider?.phone ?? ''} className={inputCls} />
             </L>
-            <L label="Osiągnięcia">
-              <textarea name="achievements" rows={2} defaultValue={rider?.achievements ?? ''} className={inputCls} />
-            </L>
+            <div className="rounded-2xl border border-navy/12 bg-cream/60 p-4">
+              <span className="block text-[0.7rem] uppercase tracking-wide2 text-charcoal/60">Osiągnięcia — oś czasu</span>
+              <div className="mt-3"><AchievementsEditor initial={rider?.achievements} /></div>
+            </div>
             <L label="Opis pełny">
               <textarea name="description" rows={5} defaultValue={rider?.description ?? ''} className={inputCls} />
             </L>

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { getDashboardStats, getUnreadMessagesCount, getExtendedDashboardStats } from '@/lib/data/queries';
 import AdminChrome, { AdminHeader } from '@/components/admin/AdminChrome';
+import AdminHealth from '@/components/admin/AdminHealth';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,20 +27,15 @@ export default async function AdminDashboard() {
     { label: 'Konie łącznie', value: stats.horsesTotal, href: '/admin/konie', hint: 'sprzedaż + hodowla' },
     { label: 'Na sprzedaż', value: stats.horsesForSale, href: '/admin/konie?status=na_sprzedaz', hint: 'aktywne oferty' },
     { label: 'Sprzedane', value: stats.horsesSold, href: '/admin/konie?status=sprzedany', hint: 'archiwum' },
-    { label: 'Jeźdźcy', value: ext.riders, href: '/admin/jezdcy', hint: 'profile zespołu' },
     { label: 'Stanówka', value: ext.stallions, href: '/admin/stanowka', hint: 'ogiery kryjące' },
     { label: 'Legendy', value: ext.legends, href: '/admin/legendy', hint: 'hall of fame' },
     { label: 'Nowe wiadomości', value: unread, href: '/admin/wiadomosci', hint: 'skrzynka' },
-    { label: 'Albumy', value: stats.albums, href: '/admin/galeria', hint: 'zdjęcia' },
   ];
 
   const sections = [
     { t: 'Konie', d: 'Dodawaj, edytuj statusy i ceny', href: '/admin/konie', cta: 'Konie' },
-    { t: 'Jeźdźcy', d: 'Profile zespołu: zdjęcia i opisy', href: '/admin/jezdcy', cta: 'Jeźdźcy' },
     { t: 'Stanówka', d: 'Ogiery, cennik krycia, nasienie', href: '/admin/stanowka', cta: 'Stanówka' },
     { t: 'Legendy', d: 'Wyhodowane u nas, dziś w świecie', href: '/admin/legendy', cta: 'Legendy' },
-    { t: 'Galeria', d: 'Albumy i zdjęcia', href: '/admin/galeria', cta: 'Galeria' },
-    { t: 'Oferta', d: 'Usługi: trening, pensjonat, jazdy', href: '/admin/oferta', cta: 'Oferta' },
     { t: 'Strona główna', d: 'Hero, statystyki, wyróżnione', href: '/admin/strona-glowna', cta: 'Edytuj' },
     { t: 'Nasza stajnia', d: 'Historia i oś czasu', href: '/admin/nasza-stajnia', cta: 'Edytuj' },
     { t: 'Wiadomości', d: unread ? unread + ' nieprzeczytanych' : 'Skrzynka pusta', href: '/admin/wiadomosci', cta: 'Skrzynka' },
@@ -48,8 +44,9 @@ export default async function AdminDashboard() {
 
   return (
     <AdminChrome>
-      <AdminHeader title="Pulpit" subtitle="Sterowanie stroną — konie, jeźdźcy, stanówka, treści" />
+      <AdminHeader title="Pulpit" subtitle="Sterowanie stroną — konie, stanówka, treści" />
       <div className="space-y-5 p-4 sm:p-6 lg:p-8">
+        <AdminHealth />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {cards.map((c) => (
             <Link key={c.label} href={c.href} className="card-app card-lift !rounded-2xl p-4">
@@ -64,11 +61,8 @@ export default async function AdminDashboard() {
           <h2 className="font-display text-xl font-semibold text-navy">Szybkie akcje</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link href="/admin/konie/nowy" className="btn-primary !py-2.5">+ Koń</Link>
-            <Link href="/admin/jezdcy" className="btn-brass !py-2.5">+ Jeździec</Link>
             <Link href="/admin/stanowka" className="btn-brass !py-2.5">+ Ogier</Link>
             <Link href="/admin/legendy" className="btn-brass !py-2.5">★ Legenda</Link>
-            <Link href="/admin/galeria/nowy" className="btn-ghost !py-2.5">+ Album</Link>
-            <Link href="/admin/oferta/nowa" className="btn-ghost !py-2.5">+ Oferta</Link>
           </div>
         </div>
 
@@ -90,7 +84,7 @@ export default async function AdminDashboard() {
           <h3 className="text-[0.72rem] font-bold uppercase tracking-wide2 text-brass-deep">Konto administratora</h3>
           <p className="mt-1 text-[0.84rem] font-medium text-charcoal/75">
             Administratorów dodajesz w Supabase → Authentication → Users. Każdy admin loguje się mailem i hasłem pod /admin/login.
-            Działy Jeźdźcy, Stanówka i Legendy mają pełny CRUD w panelu (tabele <code>riders</code>, <code>stallions</code>, <code>legends</code> — schemat w supabase/schema.sql, polityki zapisu w supabase/migrations/20261013_admin_rsl.sql).
+            Stanówka i Legendy mają pełny CRUD w panelu (tabele <code>stallions</code>, <code>legends</code> — schemat w supabase/schema.sql). Sekcje Jeźdźcy, Galeria i Oferta są ukryte z menu i strony (decyzja 12.2026) — dane w bazie zostają, powrót to jedna linijka.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link href="/admin/ustawienia" className="btn-ghost !py-2">Ustawienia</Link>

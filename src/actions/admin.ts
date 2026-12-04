@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { uniqueSlug } from '@/lib/slug';
+import { dbErr, dbHint } from '@/lib/dbError';
 import { extractYouTubeId } from '@/lib/youtube';
 
 async function requireUser() {
@@ -76,6 +77,8 @@ export async function saveHorse(_prev: ActionResult, fd: FormData): Promise<Acti
   };
 
   let horseId = id;
+  let pedImageDropped = false;
+  let pedMarker: { url: string; alt: string } | null = null;
   try {
     if (id) {
       const { error } = await supabase.from('horses').update(horseRow).eq('id', id);
@@ -86,8 +89,10 @@ export async function saveHorse(_prev: ActionResult, fd: FormData): Promise<Acti
       horseId = data.id;
     }
 
-    // Rodowód (upsert 1:1)
-    const pedigree = {
+    // Rodowód (upsert 1:1) — razem ze zdjęciem tablicy rodowodowej.
+    // Gdy kolumny image_* nie istnieją w starej bazie (przed migracją 0002),
+    // zapis powtarzamy bez nich, żeby nie wywalić całego konia.
+    const pedigreeBase = {
       horse_id: horseId,
       sire: str(fd, 'ped_sire') || null,
       dam: str(fd, 'ped_dam') || null,
@@ -96,14 +101,35 @@ export async function saveHorse(_prev: ActionResult, fd: FormData): Promise<Acti
       dam_line: str(fd, 'ped_dam_line') || null,
       notes: str(fd, 'ped_notes') || null,
     };
-    await supabase.from('horse_pedigree').upsert(pedigree, { onConflict: 'horse_id' });
+    const pedigreeFull = {
+      ...pedigreeBase,
+      image_url: str(fd, 'ped_image_url') || null,
+      image_alt: str(fd, 'ped_image_alt') || null,
+    };
+    try {
+      const { error } = await supabase.from('horse_pedigree').upsert(pedigreeFull, { onConflict: 'horse_id' });
+      if (error) throw error;
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : typeof e === 'object' && e !== null ? JSON.stringify(e) : String(e);
+      if (!/column|schema cache|PGRST204|42703|image/i.test(msg)) throw e;
+      const { error } = await supabase.from('horse_pedigree').upsert(pedigreeBase, { onConflict: 'horse_id' });
+      if (error) throw error;
+      // Stara baza bez kolumn image_* (przed migracją 0002): koń zapisany,
+      // ale zdjęcie przepadło — MUSIMY to głośno powiedzieć, nie udawać sukcesu.
+      if (pedigreeFull.image_url) {
+        pedMarker = { url: pedigreeFull.image_url, alt: pedigreeFull.image_alt || name };
+        pedImageDropped = false;
+      } else {
+        pedImageDropped = false;
+      }
+    }
 
     // Zdjęcia (zastąpienie listy). Pola: image_url[], image_alt[], image_caption[]
     const urls = fd.getAll('image_url').map(String).map((s) => s.trim()).filter(Boolean);
     const alts = fd.getAll('image_alt').map(String);
     const caps = fd.getAll('image_caption').map(String);
     await supabase.from('horse_images').delete().eq('horse_id', horseId);
-    if (urls.length) {
+    if (urls.length || pedMarker) {
       const imgRows = urls.map((url, i) => ({
         horse_id: horseId,
         url,
@@ -112,6 +138,16 @@ export async function saveHorse(_prev: ActionResult, fd: FormData): Promise<Acti
         position: i,
         is_cover: i === 0,
       }));
+      if (pedMarker) {
+        imgRows.push({
+          horse_id: horseId,
+          url: pedMarker.url,
+          alt: pedMarker.alt || name,
+          caption: 'rodowod',
+          position: imgRows.length,
+          is_cover: false,
+        });
+      }
       const { error } = await supabase.from('horse_images').insert(imgRows);
       if (error) throw error;
     }
@@ -138,7 +174,8 @@ export async function saveHorse(_prev: ActionResult, fd: FormData): Promise<Acti
     }
   } catch (e) {
     console.error('[saveHorse]', e);
-    return { ok: false, message: 'Nie udało się zapisać konia. Spróbuj zapisać ponownie.' };
+    const hint = dbHint(e);
+    return { ok: false, message: `Nie udało się zapisać konia (${dbErr(e)}).${hint ? ' ' + hint : ''}` };
   }
 
   revalidatePath('/admin/konie');
@@ -147,6 +184,17 @@ export async function saveHorse(_prev: ActionResult, fd: FormData): Promise<Acti
   // Bez redirect(): akcja jest wołana przez useFormState, a redirect() w tym
   // trybie na Cloudflare kończył się stroną 404 („Zabłądziłeś w polu") mimo
   // poprawnego zapisu. Klient sam przechodzi do edycji po `id` (patrz HorseForm).
+  if (pedImageDropped) {
+    return {
+      ok: true,
+      message: '⚠ Uwaga: koń zapisany, ale ZDJĘCIA RODOWODU się nie dało zapisać (błąd magazynu). Spróbuj wgraj zdjęcie ponownie — baza nie ma jeszcze kolumn image_* (uruchom supabase/_RUN_THIS_IN_SQL_EDITOR.sql w Supabase → SQL Editor, potem wgraj zdjęcie ponownie).',
+      id: horseId ?? undefined,
+      slug,
+    };
+  }
+  if (pedMarker) {
+    return { ok: true, message: 'Koń został zapisany (zdjęcie rodowodu zapisane).', id: horseId ?? undefined, slug };
+  }
   return { ok: true, message: 'Koń został zapisany.', id: horseId ?? undefined, slug };
 }
 

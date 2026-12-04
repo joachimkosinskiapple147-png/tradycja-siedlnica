@@ -5,7 +5,6 @@ import { buildMetadata } from '@/lib/seo';
 import { PageHero, SectionHeader, Ornament } from '@/components/ui/Primitives';
 import { Timeline } from '@/components/site/Cards';
 import HorseCard from '@/components/site/HorseCard';
-import RiderCard from '@/components/site/RiderCard';
 import Reveal from '@/components/ui/Reveal';
 
 export const metadata = buildMetadata({
@@ -78,11 +77,12 @@ export default async function StablePage() {
         </div>
       </section>
 
-      {/* Sport: jeźdźcy i konie */}
-      {(riders.length > 0 || horses.length > 0) && (
+      {/* Sport: konie (jeźdźcy ukryci 12.2026 — sekcja riders nie renderuje się) */}
+      {(horses.length > 0) && (
       <section className="bg-cream py-section">
         <div className="shell">
           <Reveal><SectionHeader eyebrow="Stajnia sportowa" title="Sport w Tradycji" intro="Ludzie i konie, którzy reprezentują naszą stajnię na parkurach i ujeżdżalniach." /></Reveal>
+          {/* Ukryte 12.2026: {riders.length} jeźdźców nie pokazujemy. Aby przywrócić, odkomentuj blok poniżej.
           {riders.length > 0 && (
             <>
               <div className="mt-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -93,7 +93,9 @@ export default async function StablePage() {
                 {riders.map((r, i) => (<Reveal key={r.id} delay={(i % 4) * 70}><RiderCard rider={r} /></Reveal>))}
               </div>
             </>
-          )}
+          )} */}
+          
+          {void riders}
           {horses.length > 0 && (
             <>
               <div className="mt-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">

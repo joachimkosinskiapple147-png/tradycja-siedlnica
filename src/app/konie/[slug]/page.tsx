@@ -12,10 +12,9 @@ import { Breadcrumbs, StatusPill } from '@/components/ui/Primitives';
 import HorseGallery from '@/components/site/HorseGallery';
 import PedigreeDisplay from '@/components/site/PedigreeDisplay';
 import VideoEmbed from '@/components/site/VideoEmbed';
-import InquiryForm from '@/components/site/InquiryForm';
 import HorseCard from '@/components/site/HorseCard';
+import AchievementsTimeline from '@/components/site/AchievementsTimeline';
 import Reveal from '@/components/ui/Reveal';
-import { Ornament } from '@/components/ui/Primitives';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,7 +37,7 @@ function Spec({ label, value }: { label: string; value?: string | number | null 
   return (
     <div className="flex justify-between gap-4 border-b border-navy/10 py-2">
       <dt className="text-[0.72rem] font-bold uppercase tracking-wide2 text-charcoal/55">{label}</dt>
-      <dd className="text-right text-[0.9rem] font-semibold text-navy">{value}</dd>
+      <dd className="text-right text-[0.95rem] font-semibold text-navy">{value}</dd>
     </div>
   );
 }
@@ -59,6 +58,9 @@ export default async function HorsePage({ params }: { params: { slug: string } }
 
   const similar = await getSimilarHorses(horse, 3);
   const settings = await getSiteSettings();
+  const waNumber = settings.phone_href.replace(/[^0-9]/g, '');
+  const waText = encodeURIComponent(`Dzień dobry, interesuje mnie koń ${horse.name} (Tradycja Siedlnica). Proszę o kontakt.`);
+  const waHref = `https://wa.me/${waNumber}?text=${waText}`;
   const visibleVideos = horse.videos.filter((v) => v.publish);
   const cover = horse.images.find((i) => i.is_cover) ?? horse.images[0];
   const crumbs = [
@@ -124,15 +126,16 @@ export default async function HorsePage({ params }: { params: { slug: string } }
               <div className="card-app animate-rise !rounded-3xl p-5 sm:p-6">
                 <span className="eyebrow">O koniu</span>
                 <p className="prose-lux mt-3 whitespace-pre-line font-medium !text-navy/90">{horse.description}</p>
-                {horse.achievements && (
-                  <div className="mt-4 rounded-3xl border border-brass/30 bg-brass/8 p-4">
-                    <Ornament />
-                    <p className="mt-2 font-display text-[1.02rem] font-bold leading-snug text-brass-deep">{horse.achievements}</p>
-                  </div>
-                )}
               </div>
             )}
-            {horse.pedigree && (horse.pedigree.sire || horse.pedigree.dam || horse.pedigree.notes) && (
+            {horse.achievements && (
+              <div className="card-app animate-rise !rounded-3xl p-5 sm:p-6">
+                <span className="eyebrow">Wyniki sportowe</span>
+                <h2 className="mt-2 font-display text-2xl font-bold text-navy">Osiągnięcia</h2>
+                <div className="mt-4"><AchievementsTimeline raw={horse.achievements} /></div>
+              </div>
+            )}
+            {horse.pedigree && (horse.pedigree.sire || horse.pedigree.dam || horse.pedigree.damsire || horse.pedigree.notes || horse.pedigree.image_url) && (
               <div className="card-app animate-rise !rounded-3xl p-5 sm:p-6">
                 <span className="eyebrow">Rodzice · hodowla</span>
                 <h2 className="mt-2 font-display text-2xl font-bold text-navy">Rodowód</h2>
@@ -178,7 +181,24 @@ export default async function HorsePage({ params }: { params: { slug: string } }
               <a href={`tel:${settings.phone_href}`} className="mt-4 inline-block font-display text-3xl font-semibold text-ivory">{settings.phone}</a>
             </div>
           </Reveal>
-          <div className="card-app !p-5 sm:!p-6"><InquiryForm horseSlug={horse.slug} horseName={horse.name} /></div>
+          <div className="card-app !p-5 sm:!p-6">
+            <span className="eyebrow">Szybki kontakt</span>
+            <p className="prose-lux mt-3 !text-[1rem] text-navy/80">
+              Zadzwoń lub napisz — odpowiemy i umówimy prezentację konia {horse.name} na miejscu.
+            </p>
+            <div className="mt-5 flex flex-col gap-2.5">
+              <a href={`tel:${settings.phone_href}`} className="btn-brass w-full !py-4 text-[0.85rem] active:scale-[0.99]">
+                <span className="pulse-dot mr-1 inline-block h-2 w-2 rounded-full bg-navy" aria-hidden="true" />
+                Zadzwoń: {settings.phone}
+              </a>
+              <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full !py-4 text-[0.8rem] active:scale-[0.99]">
+                WhatsApp — zapytaj o {horse.name}
+              </a>
+              <a href={`mailto:${settings.email}?subject=${encodeURIComponent(`Zapytanie o konia ${horse.name}`)}`} className="btn-ghost w-full !py-4 text-[0.8rem] active:scale-[0.99]">
+                {settings.email}
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 

@@ -7,6 +7,7 @@ import PreviewBanner from '@/components/admin/PreviewBanner';
 import { buildMetadata } from '@/lib/seo';
 import { Breadcrumbs, Ornament } from '@/components/ui/Primitives';
 import HorseGallery from '@/components/site/HorseGallery';
+import AchievementsTimeline from '@/components/site/AchievementsTimeline';
 import VideoEmbed from '@/components/site/VideoEmbed';
 import type { HorseVideo, Legend } from '@/lib/types';
 
@@ -77,9 +78,8 @@ export default async function LegendPage({ params }: { params: { slug: string } 
                 </p>
               )}
               {l.achievements && (
-                <div className="mt-5 rounded-3xl border border-brass/40 bg-gradient-to-br from-brass/12 to-brass/5 p-5">
-                  <Ornament />
-                  <p className="mt-2 font-display text-[1.1rem] font-bold leading-snug text-brass-deep">{l.achievements}</p>
+                <div className="mt-5">
+                  <AchievementsTimeline raw={l.achievements} />
                 </div>
               )}
             </div>

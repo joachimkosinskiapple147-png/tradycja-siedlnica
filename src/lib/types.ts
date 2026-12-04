@@ -38,7 +38,7 @@ export interface Pedigree {
   sire_line?: string; // opis linii ojca
   dam_line?: string; // opis linii matki
   notes?: string;
-  image_url?: string; // zdjęcie drzewa genealogicznego
+  image_url?: string; // zdjęcie drzewa genealogicznego (tablica rodowodowa)
   image_alt?: string;
 }
 
@@ -53,7 +53,7 @@ export interface Horse {
   position: number;
   birth_year?: number;
   birth_date?: string;
-  sex: 'ogier' | 'klacz' | 'walach' | 'zrebak';
+  sex: 'ogier' | 'klacz' | 'walach';
   breed?: string; // rasa
   color?: string; // maść
   height_cm?: number; // wzrost w kłębie

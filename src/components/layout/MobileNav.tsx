@@ -14,9 +14,7 @@ function visibleNav(visibility?: NavVisibility) {
   const extra = [
     ...(visibility?.showGallery ? [GALLERY_NAV] : []),
   ];
-  const offerIdx = base.findIndex((i) => i.href === '/oferta');
-  if (!extra.length || offerIdx === -1) return [...base, ...extra];
-  return [...base.slice(0, offerIdx), ...extra, ...base.slice(offerIdx)];
+  return [...base, ...extra];
 }
 
 export default function MobileNav({ open, onClose, phone, phoneHref, visibility }: { open: boolean; onClose: () => void; phone: string; phoneHref: string; visibility?: NavVisibility }) {

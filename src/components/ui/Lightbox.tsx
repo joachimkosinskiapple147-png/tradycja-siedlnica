@@ -10,10 +10,13 @@ export default function Lightbox({
   images,
   index,
   onClose,
+  rotateHint = false,
 }: {
   images: LightboxImage[];
   index: number | null;
   onClose: () => void;
+  /** Pokaż podpowiedź „obróć telefon" w pionie na dotykowych (rodowody, szerokie tablice). */
+  rotateHint?: boolean;
 }) {
   const [current, setCurrent] = useState(index ?? 0);
   const touchX = useRef<number | null>(null);
@@ -50,7 +53,7 @@ export default function Lightbox({
       role="dialog"
       aria-modal="true"
       aria-label="Podgląd zdjęcia"
-      className="fixed inset-0 z-[80] flex flex-col bg-navy-deep/97"
+      className="lightbox-backdrop fixed inset-0 z-[80] flex flex-col bg-navy-deep/97"
       onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
         if (touchX.current === null) return;
@@ -75,7 +78,13 @@ export default function Lightbox({
         </button>
       </div>
 
-      <div className="relative flex flex-1 items-center justify-center px-3 pb-3">
+      {rotateHint && (
+        <p className="mx-auto hidden items-center gap-2 px-6 pt-1 text-center text-[0.78rem] font-semibold text-ivory/75 [@media(pointer:coarse)]:portrait:flex">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" stroke="currentColor" strokeWidth="1.6"/><path d="M11 18h2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
+          Obróć telefon poziomo, żeby zobaczyć całość
+        </p>
+      )}
+      <div className="relative flex flex-1 items-center justify-center px-0 pb-0 sm:px-3 sm:pb-3">
         {images.length > 1 && (
           <button
             type="button"
@@ -88,7 +97,7 @@ export default function Lightbox({
             </svg>
           </button>
         )}
-        <div className="relative h-full w-full max-w-5xl">
+        <div className="lightbox-figure relative h-full w-full max-w-5xl">
           <Image
             src={img.url}
             alt={img.alt}

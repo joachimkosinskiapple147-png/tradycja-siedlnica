@@ -35,7 +35,7 @@ export default function SingleImageField({
         onUrlChange(next);
         if (oldUrl) void deleteFromMediaByUrl(oldUrl);
       })
-      .catch(() => setError('Nie udało się wgrać zdjęcia.'))
+      .catch((err: unknown) => setError(err instanceof Error ? err.message.slice(0, 300) : 'Nie udało się wgrać zdjęcia.'))
       .finally(() => setProgress(null));
   }
 

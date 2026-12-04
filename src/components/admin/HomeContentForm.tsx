@@ -72,6 +72,8 @@ export default function HomeContentForm({
 
   const toggle = (list: string[], set: (v: string[]) => void, id: string) =>
     set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+  // Sekcje riders/offers/gallery są celowo ukryte na stronie (decyzja 2026-12).
+  const HIDDEN_NOTE = new Set(['riders', 'offers', 'gallery']);
 
   return (
     <form action={action} className="space-y-6 pb-24">
@@ -189,6 +191,11 @@ export default function HomeContentForm({
       </Section>
 
       <Section title="Kolejność i widoczność sekcji">
+        <p className="border border-brass/40 bg-brass/10 px-4 py-3 text-[0.78rem] leading-relaxed text-charcoal/75">
+          Uwaga: sekcje <strong>Jeźdźcy, Oferta i Galeria</strong> są obecnie ukryte na stronie
+          (decyzja właściciela, 12.2026). Możesz je tu włączyć, ale i tak nie pokażą się publicznie,
+          dopóki nie usuniemy filtra w <code>src/app/page.tsx</code>.
+        </p>
         <div className="space-y-2">
           {sections.map((s, i) => (
             <div key={s.key} className="flex items-center justify-between gap-3 border border-navy/10 bg-cream px-3 py-2">
@@ -200,6 +207,7 @@ export default function HomeContentForm({
                   className="h-4 w-4 accent-forest"
                 />
                 {SECTION_LABEL[s.key]}
+                {HIDDEN_NOTE.has(s.key) && <span className="rounded-full bg-navy/10 px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-wide2 text-navy/60">ukryta na stronie</span>}
               </label>
               <div className="flex items-center gap-1">
                 <button type="button" onClick={() => moveSection(i, -1)} className="rounded-sm border border-navy/15 px-2 py-1 text-xs hover:bg-ivory">↑</button>

@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import type { HomeContent, HomeSection, OpeningHoursRow, SiteSettings } from '@/lib/types';
+import { dbErr, dbHint } from '@/lib/dbError';
 
 async function requireUser() {
   const supabase = createClient();
@@ -49,7 +50,7 @@ export async function saveTimeline(_prev: ActionResult, fd: FormData): Promise<A
     }
   } catch (e) {
     console.error('[saveTimeline]', e);
-    return { ok: false, message: 'Nie udało się zapisać osi czasu.' };
+    return { ok: false, message: `Nie udało się zapisać osi czasu (${dbErr(e)}).${dbHint(e) ? ' ' + dbHint(e) : ''}` };
   }
 
   revalidatePath('/admin/nasza-stajnia');
@@ -70,7 +71,7 @@ export async function saveAboutContent(_prev: ActionResult, fd: FormData): Promi
     if (error) throw error;
   } catch (e) {
     console.error('[saveAboutContent]', e);
-    return { ok: false, message: 'Nie udało się zapisać opisu stajni.' };
+    return { ok: false, message: `Nie udało się zapisać opisu stajni (${dbErr(e)}).${dbHint(e) ? ' ' + dbHint(e) : ''}` };
   }
 
   revalidatePath('/admin/nasza-stajnia');
@@ -142,7 +143,7 @@ export async function saveHomeContent(_prev: ActionResult, fd: FormData): Promis
     if (error) throw error;
   } catch (e) {
     console.error('[saveHomeContent]', e);
-    return { ok: false, message: 'Nie udało się zapisać treści strony głównej.' };
+    return { ok: false, message: `Nie udało się zapisać treści strony głównej (${dbErr(e)}).${dbHint(e) ? ' ' + dbHint(e) : ''}` };
   }
 
   revalidatePath('/admin/strona-glowna');
@@ -189,7 +190,7 @@ export async function saveSiteSettings(_prev: ActionResult, fd: FormData): Promi
     if (error) throw error;
   } catch (e) {
     console.error('[saveSiteSettings]', e);
-    return { ok: false, message: 'Nie udało się zapisać ustawień.' };
+    return { ok: false, message: `Nie udało się zapisać ustawień (${dbErr(e)}).${dbHint(e) ? ' ' + dbHint(e) : ''}` };
   }
 
   revalidatePath('/admin/ustawienia');

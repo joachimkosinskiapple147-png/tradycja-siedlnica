@@ -48,10 +48,11 @@ export function uploadFileWithProgress(
             const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path);
             resolve(pub.publicUrl);
           } else {
-            reject(new Error('Wgrywanie nie powiodło się.'));
+            const body = (xhr.responseText || '').slice(0, 200);
+            reject(new Error(`Wgrywanie odrzucone (HTTP ${xhr.status})${body ? ': ' + body : ''}. Sprawdź bucket „media" i polityki Storage w Supabase.`));
           }
         };
-        xhr.onerror = () => reject(new Error('Wgrywanie nie powiodło się (błąd sieci).'));
+        xhr.onerror = () => reject(new Error('Wgrywanie nie powiodło się (błąd sieci z przeglądarki do Supabase).'));
         xhr.send(file);
       })
       .catch(reject);

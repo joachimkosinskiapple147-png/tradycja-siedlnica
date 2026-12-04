@@ -1,5 +1,9 @@
+'use client';
+
+import { useState } from 'react';
 import Image from 'next/image';
 import { Ornament } from '@/components/ui/Primitives';
+import Lightbox from '@/components/ui/Lightbox';
 import type { Pedigree } from '@/lib/types';
 
 type PedigreeWithImage = Pedigree & { image_url?: string; image_alt?: string };
@@ -17,11 +21,11 @@ function Branch({
   return (
     <div className="flex h-full flex-col rounded-3xl border border-navy/10 bg-ivory p-5 shadow-[0_18px_45px_-30px_rgba(16,26,36,0.35)]">
       <div className="text-[0.62rem] font-bold uppercase tracking-eyebrow text-brass-deep">{label}</div>
-      <div className="mt-2 font-display text-xl font-bold leading-snug text-navy">
+      <div className="mt-2 font-display text-[1.35rem] font-bold leading-snug text-navy">
         {value || '—'}
       </div>
       {line && (
-        <p className="mt-3 border-t border-navy/10 pt-3 text-[0.9rem] font-medium leading-relaxed text-charcoal/75">
+        <p className="mt-3 border-t border-navy/10 pt-3 text-[0.95rem] font-medium leading-relaxed text-charcoal/75">
           {line}
         </p>
       )}
@@ -30,9 +34,11 @@ function Branch({
 }
 
 export default function PedigreeDisplay({ pedigree }: { pedigree?: Pedigree }) {
-  if (!pedigree || (!pedigree.sire && !pedigree.dam && !pedigree.notes)) return null;
-  const withImage = pedigree as PedigreeWithImage;
+  const [open, setOpen] = useState(false);
+  const withImage = (pedigree ?? {}) as PedigreeWithImage;
   const imageUrl = withImage.image_url?.trim();
+  // Rodowód wyświetlamy także gdy jest SAMO zdjęcie tablicy (bez tekstu).
+  if (!pedigree || (!pedigree.sire && !pedigree.dam && !pedigree.damsire && !pedigree.notes && !imageUrl)) return null;
   const imageAlt = withImage.image_alt?.trim() || 'Tablica rodowodowa';
 
   return (
@@ -52,35 +58,59 @@ export default function PedigreeDisplay({ pedigree }: { pedigree?: Pedigree }) {
 
       {pedigree.notes && (
         <div className="mt-4 rounded-3xl border-l-4 border-brass/60 bg-ivory px-5 py-4">
-          <p className="font-display text-[1.02rem] font-semibold italic leading-relaxed text-navy/90">
+          <p className="font-display text-[1.08rem] font-semibold italic leading-relaxed text-navy/90">
             {pedigree.notes}
           </p>
         </div>
       )}
 
       {imageUrl && (
-        <figure className="mt-5 overflow-hidden rounded-3xl border border-navy/10 bg-ivory">
-          <div className="relative aspect-[3/2] w-full">
+        <figure className="-mx-5 mt-5 overflow-hidden border-y border-navy/10 bg-ivory sm:mx-0 sm:rounded-3xl sm:border">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="group relative block aspect-[4/3] w-full touch-manipulation select-none sm:aspect-[16/10]"
+            aria-label="Otwórz rodowód na pełny ekran"
+          >
             <Image
               src={imageUrl}
               alt={imageAlt}
               fill
               sizes="(max-width:1024px) 100vw, 60vw"
-              className="object-contain bg-ivory"
+              className="object-contain bg-ivory transition-transform duration-500 group-active:scale-[0.99]"
             />
-          </div>
-          <figcaption className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
-            <span className="text-[0.78rem] font-semibold text-charcoal/60">{imageAlt}</span>
-            <a
-              href={imageUrl}
-              download
-              className="link-underline text-[0.72rem] font-bold uppercase tracking-wide2 text-navy"
+            <span className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-navy/70 px-4 py-2 text-[0.7rem] font-bold uppercase tracking-wide2 text-ivory backdrop-blur active:bg-navy/85">
+              Dotknij, aby powiększyć
+            </span>
+          </button>
+          <div className="space-y-3 px-5 py-4">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="btn-brass w-full !py-4 text-[0.85rem] active:scale-[0.99]"
             >
-              Pobierz
-            </a>
-          </figcaption>
+              Zobacz rodowód na pełnym ekranie →
+            </button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[0.82rem] font-semibold text-charcoal/60">{imageAlt}</span>
+              <a
+                href={imageUrl}
+                download
+                className="link-underline text-[0.74rem] font-bold uppercase tracking-wide2 text-charcoal/50"
+              >
+                Pobierz plik
+              </a>
+            </div>
+          </div>
         </figure>
       )}
+
+      <Lightbox
+        images={imageUrl ? [{ url: imageUrl, alt: imageAlt }] : []}
+        index={open ? 0 : null}
+        onClose={() => setOpen(false)}
+        rotateHint
+      />
     </div>
   );
 }

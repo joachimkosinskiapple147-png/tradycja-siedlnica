@@ -8,6 +8,7 @@ import type { Legend } from '@/lib/types';
 import { saveLegend } from '@/actions/team';
 import { SubmitButton } from '@/components/site/FormBits';
 import SingleImageField from '@/components/admin/SingleImageField';
+import AchievementsEditor from '@/components/admin/AchievementsEditor';
 import ImageUploader, { type ImageRow } from '@/components/admin/ImageUploader';
 import VideoEmbed from '@/components/site/VideoEmbed';
 import { extractYouTubeId } from '@/lib/youtube';
@@ -111,9 +112,10 @@ export default function LegendForm({ legend }: { legend?: Legend }) {
                 <input name="where_now" defaultValue={legend?.where_now ?? ''} className={inputCls} />
               </L>
             </div>
-            <L label="Osiągnięcia">
-              <textarea name="achievements" rows={2} defaultValue={legend?.achievements ?? ''} className={inputCls} />
-            </L>
+            <div className="rounded-2xl border border-navy/12 bg-cream/60 p-4">
+              <span className="block text-[0.7rem] uppercase tracking-wide2 text-charcoal/60">Osiągnięcia — oś czasu</span>
+              <div className="mt-3"><AchievementsEditor initial={legend?.achievements} /></div>
+            </div>
             <L label="Historia (story)">
               <textarea name="story" rows={6} defaultValue={legend?.story ?? ''} className={inputCls} />
             </L>

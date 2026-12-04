@@ -24,6 +24,8 @@ export default function HorseFilters({
       const next = new URLSearchParams(params.toString());
       if (value) next.set(key, value);
       else next.delete(key);
+      // nowa filtracja zawsze od pierwszej strony (inaczej pusta strona po zawężeniu)
+      if (key !== 'strona') next.delete('strona');
       router.replace(`${pathname}?${next.toString()}`, { scroll: false });
     },
     [params, pathname, router]
