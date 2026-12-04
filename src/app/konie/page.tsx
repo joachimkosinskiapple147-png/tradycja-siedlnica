@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getHorses, getHorseFilterOptions } from '@/lib/data/queries';
 import { buildMetadata } from '@/lib/seo';
-import { PageHero, EmptyState } from '@/components/ui/Primitives';
+import { PageSlim, EmptyState } from '@/components/ui/Primitives';
 import HorseCard from '@/components/site/HorseCard';
 import HorseFilters from '@/components/site/HorseFilters';
 import Reveal from '@/components/ui/Reveal';
@@ -54,13 +54,12 @@ export default async function HorsesPage({
 
   return (
     <>
-      <PageHero
+      <PageSlim
         eyebrow="Katalog"
         title="Konie"
-        intro="Konie z własnej hodowli — sportowe, rekreacyjne i materiał hodowlany. Zapraszamy na prezentację na miejscu."
-        image="/images/full/cyprian-sylwetka.webp"
-        imageAlt="Koń na sprzedaż w stajni Tradycja Siedlnica"
         crumbs={[{ name: 'Konie', path: '/konie' }]}
+        bg="/images/weronika/hero-blekit.webp"
+        bgMobile="/images/weronika/hero-blekit-m.webp"
       />
 
       <HorseFilters breeds={breeds} disciplines={disciplines} total={sorted.length} />

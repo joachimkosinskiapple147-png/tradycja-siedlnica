@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getHorses } from '@/lib/data/queries';
 import { buildMetadata } from '@/lib/seo';
-import { PageHero, EmptyState } from '@/components/ui/Primitives';
+import { PageSlim, EmptyState } from '@/components/ui/Primitives';
 import HorseCard from '@/components/site/HorseCard';
 import Reveal from '@/components/ui/Reveal';
 
@@ -19,13 +19,12 @@ export default async function NaSprzedazPage() {
 
   return (
     <>
-      <PageHero
+      <PageSlim
         eyebrow="Oferta"
         title="Na sprzedaż"
-        intro="Aktualna oferta koni na sprzedaż — sportowe i rekreacyjne z własnej hodowli."
-        image="/images/full/cyprian-sylwetka.webp"
-        imageAlt="Konie na sprzedaż — Tradycja Siedlnica"
         crumbs={[{ name: 'Na sprzedaż', path: '/na-sprzedaz' }]}
+        bg="/images/weronika/skok-czerwien.webp"
+        bgMobile="/images/weronika/skok-czerwien-m.webp"
       />
 
       <section className="bg-ivory py-section">

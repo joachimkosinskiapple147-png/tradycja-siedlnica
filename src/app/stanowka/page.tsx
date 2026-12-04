@@ -1,7 +1,7 @@
 import { getStallions } from '@/lib/data/queries';
 import { STANOWKA_INFO } from '@/lib/data/stallions';
 import { buildMetadata } from '@/lib/seo';
-import { PageHero, EmptyState } from '@/components/ui/Primitives';
+import { PageSlim, EmptyState } from '@/components/ui/Primitives';
 import StallionCard from '@/components/site/StallionCard';
 import Reveal from '@/components/ui/Reveal';
 
@@ -12,9 +12,10 @@ export default async function StanowkaPage() {
   const list = await getStallions();
   return (
     <>
-      <PageHero eyebrow="Hodowla · krycie" title={STANOWKA_INFO.title} intro={STANOWKA_INFO.intro}
-        image="/images/full/cyprian-stado.webp" imageAlt="Ogiery na stanówce"
-        crumbs={[{ name: 'Stanówka', path: '/stanowka' }]} />
+      <PageSlim eyebrow="Hodowla · krycie" title={STANOWKA_INFO.title}
+        crumbs={[{ name: 'Stanówka', path: '/stanowka' }]}
+        bg="/images/weronika/powrot.webp"
+        bgMobile="/images/weronika/powrot-m.webp" />
       <section className="bg-ivory py-section">
         <div className="shell">
           <div className="card-app mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">

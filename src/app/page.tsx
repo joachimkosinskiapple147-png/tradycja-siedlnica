@@ -154,8 +154,25 @@ export default async function HomePage() {
       </section>
     ),
     about: (
-      <section key="about" className="bg-navy py-section text-ivory">
-        <div className="shell-wide grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+      <section key="about" className="relative overflow-hidden py-section text-ivory">
+        <div className="absolute inset-0 bg-navy" aria-hidden="true" />
+        <div className="absolute inset-0" aria-hidden="true">
+          <picture>
+            <source media="(max-width: 767px)" srcSet="/images/weronika/jezioro-m.webp" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/weronika/jezioro.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+              style={{ objectPosition: '50% 55%' }}
+            />
+          </picture>
+        </div>
+        <div className="absolute inset-0 bg-navy/45" aria-hidden="true" />
+        <div className="absolute inset-0 bg-photo-scrim" aria-hidden="true" />
+        <div className="shell-wide relative z-10 grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
           <Reveal variant="clip">
             <div className="relative aspect-[4/3] overflow-hidden rounded-3xl lg:aspect-[4/5]">
               <Image src={content.about_image_url} alt={content.about_image_alt} fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" />

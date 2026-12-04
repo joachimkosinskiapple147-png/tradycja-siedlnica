@@ -84,6 +84,48 @@ export function PageHero({
   );
 }
 
+export function PageSlim({
+  eyebrow,
+  title,
+  crumbs,
+  bg,
+  bgMobile,
+}: {
+  eyebrow?: string;
+  title: string;
+  crumbs?: { name: string; path: string }[];
+  /** Delikatne tło — jasna fotografia, osobna wersja na iPhone (bgMobile). */
+  bg?: string;
+  bgMobile?: string;
+}) {
+  return (
+    <section className="relative overflow-hidden border-b border-navy/10 bg-cream pt-[68px]">
+      {bg && (
+        <div className="absolute inset-0" aria-hidden="true">
+          <picture>
+            {bgMobile && <source media="(max-width: 767px)" srcSet={bgMobile} />}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={bg}
+              alt=""
+              loading="eager"
+              decoding="async"
+              className="h-full w-full object-cover opacity-[0.16]"
+            />
+          </picture>
+          <div className="absolute inset-0 bg-gradient-to-r from-cream via-cream/80 to-cream/30" />
+          <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-cream/60 to-transparent" />
+        </div>
+      )}
+      <div className="shell-wide relative z-10 pb-7 pt-7 md:pb-9 md:pt-9">
+        {crumbs && <Breadcrumbs items={crumbs} />}
+        {eyebrow && <span className="eyebrow mt-4">{eyebrow}</span>}
+        <h1 className="mt-3 font-display text-display-md font-semibold text-navy">{title}</h1>
+      </div>
+    </section>
+  );
+}
+
 export function Breadcrumbs({
   items,
   tone = 'dark',

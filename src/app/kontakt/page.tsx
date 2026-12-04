@@ -1,6 +1,6 @@
 import { buildMetadata } from '@/lib/seo';
 import { getSiteSettings } from '@/lib/data/queries';
-import { PageHero } from '@/components/ui/Primitives';
+import { PageSlim } from '@/components/ui/Primitives';
 import ContactForm from '@/components/site/ContactForm';
 
 export async function generateMetadata() {
@@ -21,13 +21,12 @@ export default async function ContactPage({ searchParams }: { searchParams: { te
 
   return (
     <>
-      <PageHero
+      <PageSlim
         eyebrow="Zapraszamy"
         title="Kontakt"
-        intro="Zadzwoń lub napisz — chętnie odpowiemy na pytania i umówimy wizytę w stajni."
-        image="/images/full/stajnia-pielegnacja.webp"
-        imageAlt="Pielęgnacja konia w stajni"
         crumbs={[{ name: 'Kontakt', path: '/kontakt' }]}
+        bg="/images/weronika/czulosc.webp"
+        bgMobile="/images/weronika/czulosc-m.webp"
       />
 
       <section className="bg-ivory py-section">

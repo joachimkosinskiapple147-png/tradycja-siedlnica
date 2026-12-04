@@ -1,6 +1,6 @@
 import { getLegends } from '@/lib/data/queries';
 import { buildMetadata } from '@/lib/seo';
-import { PageHero, EmptyState } from '@/components/ui/Primitives';
+import { PageSlim, EmptyState } from '@/components/ui/Primitives';
 import LegendCard from '@/components/site/LegendCard';
 import Reveal from '@/components/ui/Reveal';
 
@@ -11,9 +11,10 @@ export default async function LegendsPage() {
   const list = await getLegends();
   return (
     <>
-      <PageHero eyebrow="Wyhodowane u nas" title="Legendy" intro="Konie, które urodziły się lub wychowały w naszej stajni, a dziś piszą historię gdzie indziej. Nasza duma."
-        image="/images/weronika/flaga-czerwona.webp" imageAlt="Weronika Kosińska w czerwonym fraku reprezentacji Polski"
-        crumbs={[{ name: 'Legendy', path: '/legendy' }]} />
+      <PageSlim eyebrow="Wyhodowane u nas" title="Legendy"
+        crumbs={[{ name: 'Legendy', path: '/legendy' }]}
+        bg="/images/weronika/mistrzyni.webp"
+        bgMobile="/images/weronika/mistrzyni-m.webp" />
       <section className="bg-ivory py-section">
         <div className="shell">
           <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
