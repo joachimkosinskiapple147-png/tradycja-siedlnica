@@ -11,7 +11,7 @@ export function buildMetadata(opts: {
   const title = opts.title ? `${opts.title} | ${SITE.name}` : `${SITE.name} — ${SITE.tagline}`;
   const description = opts.description ?? SITE.description;
   const url = `${SITE.url}${opts.path ?? ''}`;
-  const image = opts.image ?? '/images/full/hero.webp';
+  const image = opts.image ?? '/images/weronika/hero-pomorskie.webp';
 
   return {
     title,
@@ -51,7 +51,7 @@ export function localBusinessJsonLd(overrides?: { phoneHref?: string; email?: st
       addressLocality: 'Siedlnica',
       addressCountry: 'PL',
     },
-    image: `${SITE.url}/images/full/hero.webp`,
+    image: `${SITE.url}/images/weronika/hero-pomorskie.webp`,
   };
 }
 

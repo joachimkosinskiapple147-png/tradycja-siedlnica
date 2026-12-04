@@ -21,8 +21,8 @@ export default async function SuccessPage() {
         eyebrow="Wyniki"
         title="Sportowe sukcesy"
         intro="Medale, finały i wychowankowie naszej hodowli — efekty codziennej, spokojnej pracy."
-        image="/images/full/hero.webp"
-        imageAlt="Konie stajni Tradycja Siedlnica"
+        image="/images/weronika/mistrzyni.webp"
+        imageAlt="Weronika Kosińska z szarfą Halowej Mistrzyni Polski w skokach"
         crumbs={[{ name: 'Sukcesy', path: '/sukcesy' }]}
       />
       <section className="bg-ivory py-section">
