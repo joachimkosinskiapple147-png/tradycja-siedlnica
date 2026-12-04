@@ -12,7 +12,7 @@ export default async function LegendsPage() {
   return (
     <>
       <PageHero eyebrow="Wyhodowane u nas" title="Legendy" intro="Konie, które urodziły się lub wychowały w naszej stajni, a dziś piszą historię gdzie indziej. Nasza duma."
-        image="/images/full/konie-nad-woda.webp" imageAlt="Legendy stajni Tradycja Siedlnica"
+        image="/images/weronika/flaga-czerwona.webp" imageAlt="Weronika Kosińska w czerwonym fraku reprezentacji Polski"
         crumbs={[{ name: 'Legendy', path: '/legendy' }]} />
       <section className="bg-ivory py-section">
         <div className="shell">

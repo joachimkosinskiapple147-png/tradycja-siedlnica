@@ -20,8 +20,8 @@ export default async function GalleryPage() {
         eyebrow="Fotografie"
         title="Galeria"
         intro="Konie, pastwiska i codzienność stajni — w naszych zdjęciach."
-        image="/images/full/konie-nad-woda.webp"
-        imageAlt="Konie nad wodą o zmierzchu"
+        image="/images/weronika/silesia-rozeta.webp"
+        imageAlt="Biały koń z rozetą Silesia Equestrian"
         crumbs={[{ name: 'Galeria', path: '/galeria' }]}
       />
       <section className="bg-ivory py-section">
