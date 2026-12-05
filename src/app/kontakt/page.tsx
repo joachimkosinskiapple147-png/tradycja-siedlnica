@@ -1,5 +1,5 @@
 import { buildMetadata } from '@/lib/seo';
-import { getSiteSettings } from '@/lib/data/queries';
+import { getPageHeaders, getSiteSettings } from '@/lib/data/queries';
 import { PageSlim } from '@/components/ui/Primitives';
 import ContactForm from '@/components/site/ContactForm';
 
@@ -15,7 +15,7 @@ export async function generateMetadata() {
 export const dynamic = 'force-dynamic';
 
 export default async function ContactPage({ searchParams }: { searchParams: { temat?: string } }) {
-  const settings = await getSiteSettings();
+  const [settings, headers] = await Promise.all([getSiteSettings(), getPageHeaders()]);
   const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(settings.map_query)}&output=embed`;
   const directionsHref = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(settings.address_full)}`;
 
@@ -25,8 +25,7 @@ export default async function ContactPage({ searchParams }: { searchParams: { te
         eyebrow="Zapraszamy"
         title="Kontakt"
         crumbs={[{ name: 'Kontakt', path: '/kontakt' }]}
-        bg="/images/weronika/czulosc.webp"
-        bgMobile="/images/weronika/czulosc-m.webp"
+        bg={headers.kontakt.image_url}
       />
 
       <section className="bg-ivory py-section">

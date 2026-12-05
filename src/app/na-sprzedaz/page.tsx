@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getHorses } from '@/lib/data/queries';
+import { getHorses, getPageHeaders } from '@/lib/data/queries';
 import { buildMetadata } from '@/lib/seo';
 import { PageSlim, EmptyState } from '@/components/ui/Primitives';
 import HorseCard from '@/components/site/HorseCard';
@@ -14,7 +14,7 @@ export const metadata = buildMetadata({
 });
 
 export default async function NaSprzedazPage() {
-  const horses = await getHorses({ status: 'na_sprzedaz' });
+  const [horses, headers] = await Promise.all([getHorses({ status: 'na_sprzedaz' }), getPageHeaders()]);
   const sorted = [...horses].sort((a, b) => a.position - b.position);
 
   return (
@@ -23,8 +23,7 @@ export default async function NaSprzedazPage() {
         eyebrow="Oferta"
         title="Na sprzedaż"
         crumbs={[{ name: 'Na sprzedaż', path: '/na-sprzedaz' }]}
-        bg="/images/weronika/skok-czerwien.webp"
-        bgMobile="/images/weronika/skok-czerwien-m.webp"
+        bg={headers.na_sprzedaz.image_url}
       />
 
       <section className="bg-ivory py-section">

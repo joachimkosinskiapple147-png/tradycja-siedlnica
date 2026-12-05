@@ -177,15 +177,49 @@ export interface HomeContent {
   about_image_alt: string;
   video_horse_slug: string | null;
   cta_heading: string;
+  cta_bg_image_url: string;
+  cta_bg_image_alt: string;
+  lake_image_url: string;
+  lake_image_alt: string;
   featured_horse_ids: string[];
   featured_event_ids: string[];
   featured_album_ids: string[];
   sections: HomeSection[];
 }
 
+export interface AboutValue {
+  t: string;
+  d: string;
+}
+
+export interface AboutPhoto {
+  url: string;
+  alt: string;
+}
+
 export interface AboutContent {
   intro_text: string;
+  intro_image_url: string;
+  intro_image_alt: string;
+  values: AboutValue[];
+  obiekty: AboutPhoto[];
 }
+
+export type PageHeadersKey =
+  | 'konie'
+  | 'stanowka'
+  | 'na_sprzedaz'
+  | 'legendy'
+  | 'kontakt'
+  | 'nasza_stajnia'
+  | 'sukcesy';
+
+export interface PageHeaderSlot {
+  image_url: string;
+  image_alt: string;
+}
+
+export type PageHeaders = Record<PageHeadersKey, PageHeaderSlot>;
 
 export interface OpeningHoursRow {
   day: string;

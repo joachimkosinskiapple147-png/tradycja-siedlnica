@@ -1,4 +1,4 @@
-import { getTimeline } from '@/lib/data/queries';
+import { getPageHeaders, getTimeline } from '@/lib/data/queries';
 import { buildMetadata } from '@/lib/seo';
 import { PageHero, EmptyState } from '@/components/ui/Primitives';
 import { Timeline } from '@/components/site/Cards';
@@ -14,15 +14,15 @@ export const metadata = buildMetadata({
 export const dynamic = 'force-dynamic';
 
 export default async function SuccessPage() {
-  const timeline = await getTimeline();
+  const [timeline, headers] = await Promise.all([getTimeline(), getPageHeaders()]);
   return (
     <>
       <PageHero
         eyebrow="Wyniki"
         title="Sportowe sukcesy"
         intro="Medale, finały i wychowankowie naszej hodowli — efekty codziennej, spokojnej pracy."
-        image="/images/weronika/mistrzyni.webp"
-        imageAlt="Weronika Kosińska z szarfą Halowej Mistrzyni Polski w skokach"
+        image={headers.sukcesy.image_url || '/images/weronika/mistrzyni.webp'}
+        imageAlt={headers.sukcesy.image_alt || 'Weronika Kosińska z szarfą Halowej Mistrzyni Polski w skokach'}
         crumbs={[{ name: 'Sukcesy', path: '/sukcesy' }]}
       />
       <section className="bg-ivory py-section">

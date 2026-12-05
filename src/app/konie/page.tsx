@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getHorses, getHorseFilterOptions } from '@/lib/data/queries';
+import { getHorses, getHorseFilterOptions, getPageHeaders } from '@/lib/data/queries';
 import { buildMetadata } from '@/lib/seo';
 import { PageSlim, EmptyState } from '@/components/ui/Primitives';
 import HorseCard from '@/components/site/HorseCard';
@@ -26,6 +26,7 @@ export default async function HorsesPage({
   // Na sprzedaż = tylko status na_sprzedaz (osobna zakładka /na-sprzedaz).
   const all = await getHorses();
   const { breeds, disciplines } = getHorseFilterOptions(all);
+  const headers = await getPageHeaders();
   const filtered = await getHorses({
     status: searchParams.status,
     sex: searchParams.sex,
@@ -58,8 +59,7 @@ export default async function HorsesPage({
         eyebrow="Katalog"
         title="Konie"
         crumbs={[{ name: 'Konie', path: '/konie' }]}
-        bg="/images/weronika/hero-blekit.webp"
-        bgMobile="/images/weronika/hero-blekit-m.webp"
+        bg={headers.konie.image_url}
       />
 
       <HorseFilters breeds={breeds} disciplines={disciplines} total={sorted.length} />

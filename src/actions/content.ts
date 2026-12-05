@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
-import type { HomeContent, HomeSection, OpeningHoursRow, SiteSettings } from '@/lib/types';
+import type { AboutPhoto, AboutValue, HomeContent, HomeSection, OpeningHoursRow, PageHeaders, PageHeadersKey, SiteSettings } from '@/lib/types';
 import { dbErr, dbHint } from '@/lib/dbError';
 
 async function requireUser() {
@@ -63,7 +63,25 @@ export async function saveAboutContent(_prev: ActionResult, fd: FormData): Promi
   if (!isSupabaseConfigured) return { ok: false, message: 'Skonfiguruj Supabase, aby zapisywać dane.' };
   const supabase = await requireUser();
 
-  const value = { intro_text: str(fd, 'intro_text') };
+  const valueTitles = fd.getAll('value_title').map(String);
+  const valueDescs = fd.getAll('value_desc').map(String);
+  const values: AboutValue[] = valueTitles
+    .map((t, i) => ({ t: t.trim(), d: (valueDescs[i] ?? '').trim() }))
+    .filter((v) => v.t && v.d);
+
+  const photoUrls = fd.getAll('obiekty_url').map(String);
+  const photoAlts = fd.getAll('obiekty_alt').map(String);
+  const obiekty: AboutPhoto[] = photoUrls
+    .map((url, i) => ({ url: url.trim(), alt: (photoAlts[i] ?? '').trim() }))
+    .filter((p) => p.url);
+
+  const value = {
+    intro_text: str(fd, 'intro_text'),
+    intro_image_url: str(fd, 'intro_image_url'),
+    intro_image_alt: str(fd, 'intro_image_alt'),
+    values,
+    obiekty,
+  };
   try {
     const { error } = await supabase
       .from('page_content')
@@ -77,6 +95,35 @@ export async function saveAboutContent(_prev: ActionResult, fd: FormData): Promi
   revalidatePath('/admin/nasza-stajnia');
   revalidatePath('/nasza-stajnia');
   return { ok: true, message: 'Opis stajni został zapisany.' };
+}
+
+// ── Nagłówki podstron ─────────────────────────────────────────────────────────
+const HEADERS_KEYS: PageHeadersKey[] = ['konie', 'stanowka', 'na_sprzedaz', 'legendy', 'kontakt', 'nasza_stajnia', 'sukcesy'];
+
+export async function savePageHeaders(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  if (!isSupabaseConfigured) return { ok: false, message: 'Skonfiguruj Supabase, aby zapisywać dane.' };
+  const supabase = await requireUser();
+
+  const value = {} as PageHeaders;
+  HEADERS_KEYS.forEach((k) => {
+    value[k] = {
+      image_url: str(fd, `headers_${k}_image_url`),
+      image_alt: str(fd, `headers_${k}_image_alt`),
+    };
+  });
+  try {
+    const { error } = await supabase
+      .from('page_content')
+      .upsert({ key: 'headers', value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+    if (error) throw error;
+  } catch (e) {
+    console.error('[savePageHeaders]', e);
+    return { ok: false, message: `Nie udało się zapisać nagłówków (${dbErr(e)}).${dbHint(e) ? ' ' + dbHint(e) : ''}` };
+  }
+
+  revalidatePath('/admin/naglowki');
+  ['/konie', '/stanowka', '/na-sprzedaz', '/legendy', '/kontakt', '/nasza-stajnia', '/sukcesy'].forEach((p) => revalidatePath(p));
+  return { ok: true, message: 'Nagłówki podstron zostały zapisane.' };
 }
 
 // ── Strona główna ──────────────────────────────────────────────────────────────
@@ -128,6 +175,10 @@ export async function saveHomeContent(_prev: ActionResult, fd: FormData): Promis
     about_image_alt: str(fd, 'about_image_alt'),
     video_horse_slug: str(fd, 'video_horse_slug') || null,
     cta_heading: str(fd, 'cta_heading'),
+    cta_bg_image_url: str(fd, 'cta_bg_image_url'),
+    cta_bg_image_alt: str(fd, 'cta_bg_image_alt'),
+    lake_image_url: str(fd, 'lake_image_url'),
+    lake_image_alt: str(fd, 'lake_image_alt'),
     featured_horse_ids: fd.getAll('featured_horse_id').map(String).filter(Boolean),
     // Zakładka Wydarzenia usunięta na zawsze — zachowujemy starą wartość z bazy
     // (pole nie jest już nigdzie wyświetlane ani edytowane).

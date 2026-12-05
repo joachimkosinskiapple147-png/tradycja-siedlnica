@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { getAboutContent, getTimeline, getFeaturedRiders, getFeaturedHorses } from '@/lib/data/queries';
+import { getAboutContent, getTimeline, getFeaturedRiders, getFeaturedHorses, getPageHeaders } from '@/lib/data/queries';
 import { buildMetadata } from '@/lib/seo';
 import { PageHero, SectionHeader, Ornament } from '@/components/ui/Primitives';
 import { Timeline } from '@/components/site/Cards';
@@ -17,15 +17,9 @@ export const metadata = buildMetadata({
 export const dynamic = 'force-dynamic';
 
 export default async function StablePage() {
-  const [timeline, about, riders, horses] = await Promise.all([getTimeline(), getAboutContent(), getFeaturedRiders(4), getFeaturedHorses(3)]);
+  const [timeline, about, riders, horses, headers] = await Promise.all([getTimeline(), getAboutContent(), getFeaturedRiders(4), getFeaturedHorses(3), getPageHeaders()]);
   const aboutParagraphs = about.intro_text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-
-  const values = [
-    { t: 'Indywidualne podejście', d: 'Każdy koń pracuje we własnym tempie. Obserwujemy, słuchamy i dobieramy metody do charakteru zwierzęcia.' },
-    { t: 'Wiedza przekazywana przez lata', d: 'Doświadczenie budowane od 1989 roku pozwala odpowiedzialnie planować hodowlę i trening.' },
-    { t: 'Uczciwość i wiarygodność', d: 'Konie opisujemy zgodnie z prawdą. Zależy nam na dobrych dopasowaniach jeźdźca i konia.' },
-    { t: 'Szacunek do konia', d: 'Spokojna praca, dobre warunki i troska o zdrowie to fundament wszystkiego, co robimy.' },
-  ];
+  const values = about.values;
 
   return (
     <>
@@ -33,8 +27,8 @@ export default async function StablePage() {
         eyebrow={`Od 1989 roku`}
         title="Nasza stajnia"
         intro="Rodzinna hodowla koni sportowych budowana konsekwentnie od ponad trzech dekad."
-        image="/images/weronika/trener-zielony.webp"
-        imageAlt="Siwy koń z trenerem w zieleni stajni Tradycja Siedlnica"
+        image={headers.nasza_stajnia.image_url}
+        imageAlt={headers.nasza_stajnia.image_alt}
         crumbs={[{ name: 'Nasza stajnia', path: '/nasza-stajnia' }]}
       />
 
@@ -52,7 +46,7 @@ export default async function StablePage() {
           </Reveal>
           <Reveal delay={120}>
             <div className="relative aspect-[4/5] overflow-hidden rounded-3xl">
-              <Image src="/images/full/wega-okragla-ujezdzalnia.webp" alt="Ujeżdżalnia i padoki stajni" fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" />
+              <Image src={about.intro_image_url} alt={about.intro_image_alt} fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" />
             </div>
           </Reveal>
         </div>
@@ -66,7 +60,7 @@ export default async function StablePage() {
           </Reveal>
           <div className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2">
             {values.map((v, i) => (
-              <Reveal key={v.t} delay={(i % 2) * 90}>
+              <Reveal key={i} delay={(i % 2) * 90}>
                 <div className="border-t border-ivory/20 pt-6">
                   <h3 className="font-display text-2xl text-ivory">{v.t}</h3>
                   <p className="prose-lux mt-3 text-ivory/70">{v.d}</p>
@@ -116,19 +110,10 @@ export default async function StablePage() {
         <div className="shell">
           <Reveal><SectionHeader eyebrow="Obiekty i otoczenie" title="Miejsce, w którym żyją nasze konie" /></Reveal>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              { src: 'stajnia-korytarz', alt: 'Korytarz stajni' },
-              { src: 'wega-padok', alt: 'Padoki' },
-              { src: 'konie-nad-woda', alt: 'Wodopój i pastwiska' },
-              { src: 'stajnia-pielegnacja', alt: 'Codzienna pielęgnacja koni' },
-              { src: 'cyprian-stado', alt: 'Konie na pastwisku' },
-              { src: 'wega-okragla-ujezdzalnia', alt: 'Okrągła ujeżdżalnia' },
-              { url: '/images/weronika/trener-zielony.webp', alt: 'Codzienna praca z końmi' },
-              { url: '/images/weronika/jezioro.webp', alt: 'Jazda w naturze nad jeziorem' },
-            ].map((im, i) => (
-              <Reveal key={im.alt} delay={(i % 3) * 80}>
+            {about.obiekty.map((im, i) => (
+              <Reveal key={`${im.url}-${i}`} delay={(i % 3) * 80}>
                 <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-beige-soft">
-                  <Image src={im.url ?? `/images/full/${im.src}.webp`} alt={im.alt} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition-transform duration-[900ms] ease-editorial hover:scale-105" />
+                  <Image src={im.url} alt={im.alt} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition-transform duration-[900ms] ease-editorial hover:scale-105" />
                 </div>
               </Reveal>
             ))}

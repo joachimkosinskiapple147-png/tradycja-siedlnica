@@ -19,6 +19,7 @@ const LINKS = [
   // { href: '/admin/galeria', label: 'Galeria' },
   // { href: '/admin/oferta', label: 'Oferta' },
   { href: '/admin/nasza-stajnia', label: 'Nasza stajnia' },
+  { href: '/admin/naglowki', label: 'Nagłówki podstron' },
   { href: '/admin/strona-glowna', label: 'Strona główna' },
   { href: '/admin/ustawienia', label: 'Ustawienia' },
   { href: '/admin/wiadomosci', label: 'Wiadomości' },

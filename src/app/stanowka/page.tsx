@@ -1,4 +1,4 @@
-import { getStallions } from '@/lib/data/queries';
+import { getPageHeaders, getStallions } from '@/lib/data/queries';
 import { STANOWKA_INFO } from '@/lib/data/stallions';
 import { buildMetadata } from '@/lib/seo';
 import { PageSlim, EmptyState } from '@/components/ui/Primitives';
@@ -9,13 +9,12 @@ export const dynamic = 'force-dynamic';
 export const metadata = buildMetadata({ title: 'Stanówka ogierów', description: 'Ogiery na stanówce w Siedlnicy — krycie i nasienie. Cennik, rodowody, kontakt.', path: '/stanowka' });
 
 export default async function StanowkaPage() {
-  const list = await getStallions();
+  const [list, headers] = await Promise.all([getStallions(), getPageHeaders()]);
   return (
     <>
       <PageSlim eyebrow="Hodowla · krycie" title={STANOWKA_INFO.title}
         crumbs={[{ name: 'Stanówka', path: '/stanowka' }]}
-        bg="/images/weronika/powrot.webp"
-        bgMobile="/images/weronika/powrot-m.webp" />
+        bg={headers.stanowka.image_url} />
       <section className="bg-ivory py-section">
         <div className="shell">
           <div className="card-app mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">

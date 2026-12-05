@@ -5,7 +5,7 @@ import type { Rider, Stallion, Legend } from '@/lib/types';
 import { createClient } from '@/lib/supabase/server';
 import { createPublicClient } from '@/lib/supabase/public';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
-import type { Album, AboutContent, EventItem, HomeContent, Horse, Offer, SiteSettings, TimelineEntry } from '@/lib/types';
+import type { Album, AboutContent, EventItem, HomeContent, Horse, Offer, PageHeaders, SiteSettings, TimelineEntry } from '@/lib/types';
 import {
   seedAlbums,
   seedEvents,
@@ -16,9 +16,11 @@ import {
 import {
   DEFAULT_ABOUT_CONTENT,
   DEFAULT_HOME_CONTENT,
+  DEFAULT_PAGE_HEADERS,
   DEFAULT_SITE_SETTINGS,
   mergeAboutContent,
   mergeHomeContent,
+  mergePageHeaders,
   mergeSiteSettings,
 } from './defaults';
 import { isUpcoming } from '@/lib/utils';
@@ -523,6 +525,20 @@ export async function getAboutContent(): Promise<AboutContent> {
     }
   }
   return DEFAULT_ABOUT_CONTENT;
+}
+
+export async function getPageHeaders(): Promise<PageHeaders> {
+  if (isSupabaseConfigured) {
+    try {
+      const supabase = createPublicClient();
+      const { data, error } = await supabase.from('page_content').select('value').eq('key', 'headers').maybeSingle();
+      if (error) throw error;
+      return mergePageHeaders(data?.value ?? null);
+    } catch (e) {
+      console.error('[queries.getPageHeaders] fallback:', e);
+    }
+  }
+  return DEFAULT_PAGE_HEADERS;
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {

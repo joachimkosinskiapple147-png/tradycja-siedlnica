@@ -4,7 +4,7 @@
 //  temu strona wygląda identycznie zanim ktokolwiek cokolwiek zmieni.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import type { AboutContent, HomeContent, SiteSettings } from '@/lib/types';
+import type { AboutContent, HomeContent, PageHeaders, PageHeadersKey, PageHeaderSlot, SiteSettings } from '@/lib/types';
 import { SITE } from '@/lib/constants';
 
 export const DEFAULT_HOME_CONTENT: HomeContent = {
@@ -34,6 +34,10 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
   about_image_alt: 'Weronika Kosińska przytula gniadego konia — bliskość i zaufanie w stajni Tradycja Siedlnica',
   video_horse_slug: null,
   cta_heading: 'Szukasz odpowiedniego konia? Porozmawiajmy.',
+  cta_bg_image_url: '/images/weronika/silesia-derka.webp',
+  cta_bg_image_alt: 'Weronika Kosińska w rundzie honorowej w derce Silesia Equestrian',
+  lake_image_url: '/images/weronika/jezioro.webp',
+  lake_image_alt: 'Weronika Kosińska na kasztanowym koniu nad jeziorem wśród zieleni',
   featured_horse_ids: [],
   featured_event_ids: [],
   featured_album_ids: [],
@@ -57,7 +61,44 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
 export const DEFAULT_ABOUT_CONTENT: AboutContent = {
   intro_text:
     'Tradycja Siedlnica to stajnia prowadzona przez Sylwestra Kosińskiego, działająca nieprzerwanie od 1989 roku. Dziś opiekujemy się stadem liczącym około stu koni — od źrebiąt, przez młodzież hodowlaną, po konie pracujące pod siodłem.\n\nZajmujemy się hodowlą, treningiem oraz sprzedażą koni sportowych. Łączymy wieloletnie doświadczenie z codzienną, spokojną pracą przy koniach.',
+  intro_image_url: '/images/full/wega-okragla-ujezdzalnia.webp',
+  intro_image_alt: 'Ujeżdżalnia i padoki stajni',
+  values: [
+    { t: 'Indywidualne podejście', d: 'Każdy koń pracuje we własnym tempie. Obserwujemy, słuchamy i dobieramy metody do charakteru zwierzęcia.' },
+    { t: 'Wiedza przekazywana przez lata', d: 'Doświadczenie budowane od 1989 roku pozwala odpowiedzialnie planować hodowlę i trening.' },
+    { t: 'Uczciwość i wiarygodność', d: 'Konie opisujemy zgodnie z prawdą. Zależy nam na dobrych dopasowaniach jeźdźca i konia.' },
+    { t: 'Szacunek do konia', d: 'Spokojna praca, dobre warunki i troska o zdrowie to fundament wszystkiego, co robimy.' },
+  ],
+  obiekty: [
+    { url: '/images/full/stajnia-korytarz.webp', alt: 'Korytarz stajni' },
+    { url: '/images/full/wega-padok.webp', alt: 'Padoki' },
+    { url: '/images/full/konie-nad-woda.webp', alt: 'Wodopój i pastwiska' },
+    { url: '/images/full/stajnia-pielegnacja.webp', alt: 'Codzienna pielęgnacja koni' },
+    { url: '/images/full/cyprian-stado.webp', alt: 'Konie na pastwisku' },
+    { url: '/images/full/wega-okragla-ujezdzalnia.webp', alt: 'Okrągła ujeżdżalnia' },
+    { url: '/images/weronika/trener-zielony.webp', alt: 'Codzienna praca z końmi' },
+    { url: '/images/weronika/jezioro.webp', alt: 'Jazda w naturze nad jeziorem' },
+  ],
 };
+
+export const DEFAULT_PAGE_HEADERS: PageHeaders = {
+  konie: { image_url: '/images/weronika/hero-blekit.webp', image_alt: 'Weronika Kosińska na siwym koniu w skoku' },
+  stanowka: { image_url: '/images/weronika/powrot.webp', image_alt: 'Weronika Kosińska na gniadym koniu po przejeździe' },
+  na_sprzedaz: { image_url: '/images/weronika/skok-czerwien.webp', image_alt: 'Skok gniadego konia z zawodniczką w czerwonym fraku' },
+  legendy: { image_url: '/images/weronika/mistrzyni.webp', image_alt: 'Weronika Kosińska z szarfą Halowej Mistrzyni Polski' },
+  kontakt: { image_url: '/images/weronika/czulosc.webp', image_alt: 'Weronika Kosińska przytula gniadego konia' },
+  nasza_stajnia: { image_url: '/images/weronika/trener-zielony.webp', image_alt: 'Siwy koń z trenerem w zieleni stajni' },
+  sukcesy: { image_url: '/images/weronika/mistrzyni.webp', image_alt: 'Weronika Kosińska z szarfą mistrzowską na koniu' },
+};
+
+export function mergePageHeaders(partial: Partial<Record<PageHeadersKey, Partial<PageHeaderSlot>>> | null | undefined): PageHeaders {
+  if (!partial) return DEFAULT_PAGE_HEADERS;
+  const out = { ...DEFAULT_PAGE_HEADERS };
+  (Object.keys(DEFAULT_PAGE_HEADERS) as PageHeadersKey[]).forEach((k) => {
+    out[k] = { ...DEFAULT_PAGE_HEADERS[k], ...(partial[k] ?? {}) };
+  });
+  return out;
+}
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   phone: SITE.phone,

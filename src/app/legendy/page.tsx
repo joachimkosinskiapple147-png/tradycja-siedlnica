@@ -1,4 +1,4 @@
-import { getLegends } from '@/lib/data/queries';
+import { getLegends, getPageHeaders } from '@/lib/data/queries';
 import { buildMetadata } from '@/lib/seo';
 import { PageSlim, EmptyState } from '@/components/ui/Primitives';
 import LegendCard from '@/components/site/LegendCard';
@@ -8,13 +8,12 @@ export const dynamic = 'force-dynamic';
 export const metadata = buildMetadata({ title: 'Legendy — wyhodowane u nas', description: 'Konie wyhodowane i wyszkolone w Siedlnicy, dziś w sporcie i hodowli. Nasze legendy.', path: '/legendy' });
 
 export default async function LegendsPage() {
-  const list = await getLegends();
+  const [list, headers] = await Promise.all([getLegends(), getPageHeaders()]);
   return (
     <>
       <PageSlim eyebrow="Wyhodowane u nas" title="Legendy"
         crumbs={[{ name: 'Legendy', path: '/legendy' }]}
-        bg="/images/weronika/mistrzyni.webp"
-        bgMobile="/images/weronika/mistrzyni-m.webp" />
+        bg={headers.legendy.image_url} />
       <section className="bg-ivory py-section">
         <div className="shell">
           <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">

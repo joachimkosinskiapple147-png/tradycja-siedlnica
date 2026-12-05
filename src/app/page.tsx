@@ -6,6 +6,7 @@ import {
   getFeaturedRiders, getStallions, getLegends, getTimeline,
 } from '@/lib/data/queries';
 import { STANOWKA_INFO } from '@/lib/data/stallions';
+import { DEFAULT_HOME_CONTENT } from '@/lib/data/defaults';
 import Reveal from '@/components/ui/Reveal';
 import Magnetic from '@/components/ui/Magnetic';
 import Parallax from '@/components/ui/Parallax';
@@ -220,7 +221,7 @@ export default async function HomePage() {
     ),
     contact_cta: (
       <section key="contact_cta" className="relative overflow-hidden bg-navy py-section text-ivory">
-        <Image src="/images/weronika/silesia-derka.webp" alt="" fill sizes="100vw" className="object-cover opacity-25" />
+        <Image src={content.cta_bg_image_url || DEFAULT_HOME_CONTENT.cta_bg_image_url} alt="" fill sizes="100vw" className="object-cover opacity-25" />
         <div className="shell relative z-10 text-center">
           <Reveal>
             <span className="eyebrow eyebrow--center justify-center text-brass-soft">Kontakt</span>
@@ -291,11 +292,10 @@ export default async function HomePage() {
       <section className="relative flex min-h-[44svh] items-center justify-center overflow-hidden bg-navy text-ivory md:min-h-[54svh]" aria-label="Stajnia nad wodą">
         <Parallax speed={0.12} className="absolute inset-0">
           <picture>
-            <source media="(max-width: 767px)" srcSet="/images/weronika/jezioro-m.webp" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/weronika/jezioro.webp"
-              alt="Weronika Kosińska na kasztanowym koniu nad jeziorem wśród zieleni"
+              src={content.lake_image_url || DEFAULT_HOME_CONTENT.lake_image_url}
+              alt=""
               loading="lazy"
               decoding="async"
               className="h-full w-full object-cover"

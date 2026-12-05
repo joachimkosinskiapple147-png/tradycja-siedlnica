@@ -55,6 +55,8 @@ export default function HomeContentForm({
   const [state, action] = useFormState(saveHomeContent, { ok: false, message: '' });
   const [heroImage, setHeroImage] = useState({ url: content.hero_image_url, alt: content.hero_image_alt });
   const [aboutImage, setAboutImage] = useState({ url: content.about_image_url, alt: content.about_image_alt });
+  const [lakeImage, setLakeImage] = useState({ url: content.lake_image_url, alt: content.lake_image_alt });
+  const [ctaBgImage, setCtaBgImage] = useState({ url: content.cta_bg_image_url, alt: content.cta_bg_image_alt });
   const [stats, setStats] = useState(content.stats);
   // Zakładka Wydarzenia usunięta na zawsze — odfiltruj starą sekcję, żeby przy
   // najbliższym zapisie zniknęła też z bazy (nie pokazujemy jej wcale w panelu).
@@ -81,6 +83,10 @@ export default function HomeContentForm({
       <input type="hidden" name="hero_image_alt" value={heroImage.alt} />
       <input type="hidden" name="about_image_url" value={aboutImage.url} />
       <input type="hidden" name="about_image_alt" value={aboutImage.alt} />
+      <input type="hidden" name="lake_image_url" value={lakeImage.url} />
+      <input type="hidden" name="lake_image_alt" value={lakeImage.alt} />
+      <input type="hidden" name="cta_bg_image_url" value={ctaBgImage.url} />
+      <input type="hidden" name="cta_bg_image_alt" value={ctaBgImage.alt} />
       {stats.map((s, i) => (
         <span key={i}>
           <input type="hidden" name="stat_number" value={s.number} />
@@ -186,8 +192,27 @@ export default function HomeContentForm({
         </L>
       </Section>
 
+      <Section title="Baner jezioro (przerywnik na całą szerokość)">
+        <SingleImageField
+          label="Zdjęcie baneru"
+          url={lakeImage.url}
+          alt={lakeImage.alt}
+          onUrlChange={(url) => setLakeImage((h) => ({ ...h, url }))}
+          onAltChange={(alt) => setLakeImage((h) => ({ ...h, alt }))}
+          folder="strona-glowna/jezioro"
+        />
+      </Section>
+
       <Section title="Kontakt (CTA)">
         <L label="Nagłówek sekcji kontaktowej"><input name="cta_heading" defaultValue={content.cta_heading} className={inputCls} /></L>
+        <SingleImageField
+          label="Zdjęcie tła sekcji"
+          url={ctaBgImage.url}
+          alt={ctaBgImage.alt}
+          onUrlChange={(url) => setCtaBgImage((h) => ({ ...h, url }))}
+          onAltChange={(alt) => setCtaBgImage((h) => ({ ...h, alt }))}
+          folder="strona-glowna/tlo-kontakt"
+        />
       </Section>
 
       <Section title="Kolejność i widoczność sekcji">
