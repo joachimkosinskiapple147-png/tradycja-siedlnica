@@ -37,7 +37,7 @@ export default async function HomePage() {
   const visible = (key: string) => content.sections.find((s) => s.key === key)?.visible ?? true;
   // Ukryte na życzenie (2026-12): galeria / oferta / jeźdźcy nie renderują się
   // na stronie głównej, nawet gdy w bazie mają visible=true. Usuń filtr, aby przywrócić.
-  const HIDDEN_HOME_SECTIONS = new Set(['riders', 'offers', 'gallery']);
+  const HIDDEN_HOME_SECTIONS = new Set(['riders', 'offers', 'gallery', 'legends']);
   void riders; void offers; void albums;
   const order = content.sections
     .filter((s) => s.key !== 'hero' && s.visible && !HIDDEN_HOME_SECTIONS.has(s.key))
@@ -287,8 +287,8 @@ export default async function HomePage() {
         </div>
       </div>
 
-      {/* Jezioro — pełna szerokość, wstęp do świata stajni */}
-      <section className="relative flex min-h-[72svh] items-center overflow-hidden bg-navy text-ivory md:min-h-[86svh]" aria-label="Stajnia nad wodą">
+      {/* Jezioro — pełna szerokość, cichy przerywnik */}
+      <section className="relative flex min-h-[44svh] items-center justify-center overflow-hidden bg-navy text-ivory md:min-h-[54svh]" aria-label="Stajnia nad wodą">
         <Parallax speed={0.12} className="absolute inset-0">
           <picture>
             <source media="(max-width: 767px)" srcSet="/images/weronika/jezioro-m.webp" />
@@ -305,17 +305,9 @@ export default async function HomePage() {
         </Parallax>
         <div className="absolute inset-0 bg-navy/30" aria-hidden="true" />
         <div className="absolute inset-0 bg-photo-scrim" aria-hidden="true" />
-        <div className="shell relative z-10 py-16">
+        <div className="shell relative z-10 flex justify-center py-12">
           <Reveal>
-            <span className="eyebrow !text-brass-soft">Natura · spokój · przestrzeń</span>
-            <h2 className="mt-4 max-w-2xl font-display text-display-lg font-semibold !text-ivory text-shadow-hero">
-              Wielka stajnia to wielki oddech
-            </h2>
-            <p className="prose-lux mt-4 max-w-xl !text-ivory/90 text-shadow-hero">
-              Tereny, woda, las — konie rosną tu w równowadze. Trening łączy się
-              z naturą, a natura z wynikami na parkurze.
-            </p>
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <Magnetic><Link href="/nasza-stajnia" className="btn-brass">Poznaj naszą stajnię →</Link></Magnetic>
               <Link href="/konie" className="btn-ghost-light">Zobacz konie</Link>
             </div>

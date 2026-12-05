@@ -97,11 +97,13 @@ export default async function LegendPage({ params }: { params: { slug: string } 
 
           <aside className="space-y-4">
             <div className="card-app overflow-hidden !rounded-3xl">
+              {l.where_now && (
               <div className="bg-navy p-5 text-ivory">
                 <div className="text-[0.68rem] font-bold uppercase tracking-eyebrow text-brass-soft">Dziś</div>
-                <div className="mt-1 font-display text-xl font-bold">{l.where_now ?? 'W dobrych rękach'}</div>
+                <div className="mt-1 font-display text-xl font-bold">{l.where_now}</div>
                 <Ornament className="mt-3 w-20 text-brass-soft" />
               </div>
+              )}
               <div className="space-y-2 p-4">
                 <Link href="/konie" className="btn-primary w-full">Zobacz obecne konie</Link>
                 <Link href="/legendy" className="btn-ghost w-full">← Wszystkie legendy</Link>

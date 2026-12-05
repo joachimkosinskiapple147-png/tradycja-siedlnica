@@ -6,7 +6,7 @@ import { Ornament } from '@/components/ui/Primitives';
 export default function LegendCard({ legend, priority = false }: { legend: Legend; priority?: boolean }) {
   return (
     <Link href={`/legendy/${legend.slug}`} className="group block animate-pop">
-      <article className="card-app card-lift flex h-full flex-col !rounded-3xl">
+      <article className="card-app card-lift flex h-full flex-col !rounded-3xl !border-brass/50 ring-1 ring-inset ring-brass/30">
         <div className="relative aspect-[4/3] overflow-hidden rounded-t-3xl">
           <Image src={legend.image.url} alt={legend.image.alt || legend.name} fill priority={priority}
             sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw"
