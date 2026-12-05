@@ -26,6 +26,21 @@ import {
 import { isUpcoming } from '@/lib/utils';
 import { getLang } from '@/lib/i18n';
 import type { Lang } from '@/lib/lang';
+import { codeTr } from '@/lib/content-tr';
+import { ABOUT_TR, HEADERS_TR, HOME_TR, SETTINGS_TR } from '@/lib/content-tr';
+
+/** Łączy wbudowane tłumaczenia z panelowymi (panel wygrywa). */
+function effLang(
+  defMap: { en: Record<string, unknown>; de: Record<string, unknown> },
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  raw: any
+): { en: Record<string, unknown>; de: Record<string, unknown> } {
+  const pick = (l: 'en' | 'de') => {
+    const db = raw?.[l];
+    return { ...(defMap[l] ?? {}), ...((db && typeof db === 'object' ? db : {}) as Record<string, unknown>) };
+  };
+  return { en: pick('en'), de: pick('de') };
+}
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** Nakłada tłumaczenie EN/DE z obiektu { en: {...}, de: {...} } na wybrane klucze. */
@@ -54,7 +69,7 @@ const SETTINGS_TR_KEYS = ['footer_text', 'seo_title', 'seo_description', 'hours_
 
 /** Nakłada tłumaczenie EN/DE z kolumny translations na pola obiektu. Puste = fallback PL. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function tr<T extends Record<string, any>>(row: any, obj: T, fields: (keyof T & string)[]): T {
+function tr<T extends Record<string, any>>(row: any, obj: T, fields: (keyof T & string)[], table?: string): T {
   let lang: Lang = 'pl';
   try {
     lang = getLang();
@@ -63,12 +78,23 @@ function tr<T extends Record<string, any>>(row: any, obj: T, fields: (keyof T & 
   }
   if (lang === 'pl') return obj;
   const d = row?.translations?.[lang] as Record<string, unknown> | undefined;
-  if (!d) return obj;
   const out: Record<string, any> = { ...obj };
   for (const f of fields) {
-    const v = d[f];
-    if (typeof v === 'string' && v.trim()) out[f] = v;
-    else if (Array.isArray(v) && v.length > 0) out[f] = v;
+    const v = d?.[f];
+    if (typeof v === 'string' && v.trim()) {
+      out[f] = v;
+      continue;
+    }
+    if (Array.isArray(v) && v.length > 0) {
+      out[f] = v;
+      continue;
+    }
+    // Fallback wbudowany w kod (tabela + slug) — gdy panel nie ma tłumaczenia.
+    if (table) {
+      const c = codeTr(table, row?.slug, lang, f as string);
+      if (typeof c === 'string' && (c as string).trim()) out[f] = c;
+      else if (Array.isArray(c) && (c as unknown[]).length > 0) out[f] = c;
+    }
   }
   return out as T;
 }
@@ -177,7 +203,7 @@ function mapHorseRow(row: any): Horse {
     seo_description: row.seo_description ?? undefined,
     updated_at: row.updated_at ?? undefined,
     translations: row.translations ?? undefined,
-  }, ['breed', 'color', 'origin', 'discipline', 'training_level', 'temperament', 'training_state', 'achievements', 'description', 'price', 'seo_title', 'seo_description']);
+  }, ['breed', 'color', 'origin', 'discipline', 'training_level', 'temperament', 'training_state', 'achievements', 'description', 'price', 'seo_title', 'seo_description'], 'horses');
 }
 
 function applyHorseFilters(list: Horse[], f: HorseFilters): Horse[] {
@@ -471,7 +497,7 @@ function mapOfferRow(row: any): Offer {
     active: row.active,
     position: row.position ?? 0,
     translations: row.translations ?? undefined,
-  }, ['title', 'excerpt', 'body', 'price', 'benefits']);
+  }, ['title', 'excerpt', 'body', 'price', 'benefits'], 'offers');
 }
 
 export async function getOffers(opts: { includeInactive?: boolean } = {}): Promise<Offer[]> {
@@ -560,17 +586,20 @@ export async function getHomeContent(): Promise<HomeContent> {
       const supabase = createPublicClient();
       const { data, error } = await supabase.from('page_content').select('value').eq('key', 'home').maybeSingle();
       if (error) throw error;
-      const merged = overlayLang(mergeHomeContent(data?.value ?? null), data?.value, HOME_TR_KEYS);
+      const eff = effLang(HOME_TR, data?.value);
+      const rawEff = { ...(data?.value ?? {}), ...eff };
+      const merged = overlayLang(mergeHomeContent(data?.value ?? null), rawEff, HOME_TR_KEYS);
+      merged.en = eff.en;
+      merged.de = eff.de;
       // Etykiety statystyk: tablica napisów w tej samej kolejności co PL.
       try {
-        const raw = data?.value as any;
         let lang: Lang = 'pl';
         try {
           lang = getLang();
         } catch {
           return merged;
         }
-        const labels = lang === 'pl' ? null : raw?.[lang]?.stats;
+        const labels = lang === 'pl' ? null : (rawEff as any)?.[lang]?.stats;
         if (Array.isArray(labels) && labels.length === merged.stats.length) {
           merged.stats = merged.stats.map((s, i) => ({
             ...s,
@@ -585,7 +614,7 @@ export async function getHomeContent(): Promise<HomeContent> {
       console.error('[queries.getHomeContent] fallback:', e);
     }
   }
-  return DEFAULT_HOME_CONTENT;
+  return { ...DEFAULT_HOME_CONTENT, en: HOME_TR.en, de: HOME_TR.de };
 }
 
 export async function getAboutContent(): Promise<AboutContent> {
@@ -594,10 +623,13 @@ export async function getAboutContent(): Promise<AboutContent> {
       const supabase = createPublicClient();
       const { data, error } = await supabase.from('page_content').select('value').eq('key', 'about').maybeSingle();
       if (error) throw error;
-      const merged = overlayLang(mergeAboutContent(data?.value ?? null), data?.value, ABOUT_TR_KEYS);
+      const eff = effLang(ABOUT_TR, data?.value);
+      const rawEff = { ...(data?.value ?? {}), ...eff };
+      const merged = overlayLang(mergeAboutContent(data?.value ?? null), rawEff, ABOUT_TR_KEYS);
+      merged.en = eff.en;
+      merged.de = eff.de;
       // Wartości: cała tablica, tylko gdy długość zgadza się z PL. Obiekty: podpisy po dopasowaniu URL.
       try {
-        const raw = data?.value as any;
         let lang: Lang = 'pl';
         try {
           lang = getLang();
@@ -605,7 +637,7 @@ export async function getAboutContent(): Promise<AboutContent> {
           return merged;
         }
         if (lang !== 'pl') {
-          const o = raw?.[lang];
+          const o = (rawEff as any)?.[lang];
           if (o && typeof o === 'object') {
             const vals = (o as any).values;
             if (Array.isArray(vals) && vals.length === merged.values.length) {
@@ -633,7 +665,7 @@ export async function getAboutContent(): Promise<AboutContent> {
       console.error('[queries.getAboutContent] fallback:', e);
     }
   }
-  return DEFAULT_ABOUT_CONTENT;
+  return { ...DEFAULT_ABOUT_CONTENT, en: ABOUT_TR.en, de: ABOUT_TR.de };
 }
 
 export async function getPageHeaders(): Promise<PageHeaders> {
@@ -652,11 +684,12 @@ export async function getPageHeaders(): Promise<PageHeaders> {
       if (lang === 'pl') return merged;
       const raw = data?.value as any;
       const o = raw?.[lang];
-      if (!o || typeof o !== 'object') return merged;
       const out = { ...merged };
       (Object.keys(DEFAULT_PAGE_HEADERS) as (keyof PageHeaders)[]).forEach((k) => {
-        const alt = (o as any)[k]?.image_alt;
-        if (typeof alt === 'string' && alt.trim()) out[k] = { ...out[k], image_alt: alt };
+        const dbAlt = o && typeof o === 'object' ? (o as any)[k]?.image_alt : undefined;
+        const codeAlt = (HEADERS_TR[k]?.[lang] as { image_alt?: unknown } | undefined)?.image_alt;
+        const alt = typeof dbAlt === 'string' && dbAlt.trim() ? dbAlt : codeAlt;
+        if (typeof alt === 'string' && (alt as string).trim()) out[k] = { ...out[k], image_alt: alt as string };
       });
       return out;
     } catch (e) {
@@ -672,12 +705,17 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       const supabase = createPublicClient();
       const { data, error } = await supabase.from('site_settings').select('value').eq('key', 'general').maybeSingle();
       if (error) throw error;
-      return overlayLang(mergeSiteSettings(data?.value ?? null), data?.value, SETTINGS_TR_KEYS);
+      const eff = effLang(SETTINGS_TR, data?.value);
+      const rawEff = { ...(data?.value ?? {}), ...eff };
+      const merged = overlayLang(mergeSiteSettings(data?.value ?? null), rawEff, SETTINGS_TR_KEYS);
+      merged.en = eff.en;
+      merged.de = eff.de;
+      return merged;
     } catch (e) {
       console.error('[queries.getSiteSettings] fallback:', e);
     }
   }
-  return DEFAULT_SITE_SETTINGS;
+  return { ...DEFAULT_SITE_SETTINGS, en: SETTINGS_TR.en, de: SETTINGS_TR.de };
 }
 
 // ── Statystyki panelu ─────────────────────────────────────────────────────────
@@ -897,7 +935,7 @@ function mapStallionRow(row: any): Stallion {
     position: row.position ?? 0,
     publish: row.publish ?? 'szkic',
     translations: row.translations ?? undefined,
-  }, ['breed', 'color', 'description', 'achievements', 'covering_price', 'semen', 'season', 'station']);
+  }, ['breed', 'color', 'description', 'achievements', 'covering_price', 'semen', 'season', 'station'], 'stallions');
 }
 export async function getStallions(opts: { includeUnpublished?: boolean } = {}): Promise<Stallion[]> {
   if (isSupabaseConfigured) {
@@ -952,7 +990,7 @@ function mapLegendRow(row: any): Legend {
     position: row.position ?? 0,
     publish: row.publish ?? 'opublikowany',
     translations: row.translations ?? undefined,
-  }, ['breed', 'color', 'years_at_stable', 'where_now', 'achievements', 'story']);
+  }, ['breed', 'color', 'years_at_stable', 'where_now', 'achievements', 'story'], 'legends');
 }
 export async function getLegends(opts: { includeUnpublished?: boolean } = {}): Promise<Legend[]> {
   if (isSupabaseConfigured) {
