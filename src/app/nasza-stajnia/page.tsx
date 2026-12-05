@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getAboutContent, getTimeline, getFeaturedRiders, getFeaturedHorses } from '@/lib/data/queries';
 import { buildMetadata } from '@/lib/seo';
-import { PageSlim, SectionHeader, Ornament } from '@/components/ui/Primitives';
+import { PageHero, SectionHeader, Ornament } from '@/components/ui/Primitives';
 import { Timeline } from '@/components/site/Cards';
 import HorseCard from '@/components/site/HorseCard';
 import Reveal from '@/components/ui/Reveal';
@@ -29,12 +29,13 @@ export default async function StablePage() {
 
   return (
     <>
-      <PageSlim
-        eyebrow="Od 1989 roku"
+      <PageHero
+        eyebrow={`Od 1989 roku`}
         title="Nasza stajnia"
+        intro="Rodzinna hodowla koni sportowych budowana konsekwentnie od ponad trzech dekad."
+        image="/images/weronika/trener-zielony.webp"
+        imageAlt="Siwy koń z trenerem w zieleni stajni Tradycja Siedlnica"
         crumbs={[{ name: 'Nasza stajnia', path: '/nasza-stajnia' }]}
-        bg="/images/weronika/trener-zielony.webp"
-        bgMobile="/images/weronika/trener-zielony-m.webp"
       />
 
       {/* Wstęp */}
