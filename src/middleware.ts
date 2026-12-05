@@ -79,5 +79,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*'],
+  // Panel + prefiksy językowe. Reszta (PL) omija middleware jak dotychczas.
+  matcher: ['/admin/:path*', '/en', '/de', '/en/:path*', '/de/:path*'],
 };
