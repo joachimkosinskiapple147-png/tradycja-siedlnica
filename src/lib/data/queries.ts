@@ -90,10 +90,11 @@ function tr<T extends Record<string, any>>(row: any, obj: T, fields: (keyof T & 
       continue;
     }
     // Fallback wbudowany w kod (tabela + slug) — gdy panel nie ma tłumaczenia.
+    // Uwaga: achievements w bazie to JSON-string, więc tablicę serializujemy.
     if (table) {
       const c = codeTr(table, row?.slug, lang, f as string);
       if (typeof c === 'string' && (c as string).trim()) out[f] = c;
-      else if (Array.isArray(c) && (c as unknown[]).length > 0) out[f] = c;
+      else if (Array.isArray(c) && (c as unknown[]).length > 0) out[f] = f === 'achievements' ? JSON.stringify(c) : c;
     }
   }
   return out as T;
