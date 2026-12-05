@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import { LangLink } from '@/components/ui/LangLink';
 import Image from 'next/image';
 import { getRiders, getRiderBySlug } from '@/lib/data/queries';
 import { isAdmin } from '@/lib/supabase/admin';
@@ -72,7 +72,7 @@ export default async function RiderPage({ params }: { params: { slug: string } }
               {rider.description && <p className="prose-lux mt-4 whitespace-pre-line font-medium !text-navy/90">{rider.description}</p>}
               {rider.achievements && (
                 <div className="mt-5">
-                  <AchievementsTimeline raw={rider.achievements} />
+                  <AchievementsTimeline raw={rider.achievements} lang="pl" />
                 </div>
               )}
             </div>
@@ -81,7 +81,7 @@ export default async function RiderPage({ params }: { params: { slug: string } }
               <h2 className="font-display text-xl font-bold text-navy">Kontakt</h2>
               <p className="mt-2 text-sm font-medium text-charcoal/70">Lekcje, treningi i prezentacje koni — umów się telefonicznie.</p>
               <a href="tel:+48881293333" className="btn-primary mt-4 w-full">881 293 333</a>
-              <Link href="/jezdcy" className="btn-ghost mt-2 w-full">Wszyscy jeźdźcy</Link>
+              <LangLink href="/jezdcy" className="btn-ghost mt-2 w-full">Wszyscy jeźdźcy</LangLink>
             </div>
           </div>
         </div>

@@ -1,7 +1,9 @@
-import Link from 'next/link';
+import { LangLink } from '@/components/ui/LangLink';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { HORSE_STATUS, type HorseStatus } from '@/lib/constants';
+import { getLang } from '@/lib/i18n';
+import { t } from '@/lib/dict';
 import { breadcrumbJsonLd, JsonLd } from '@/lib/seo';
 
 export function SectionHeader({
@@ -134,10 +136,10 @@ export function Breadcrumbs({
   tone?: 'dark' | 'light';
 }) {
   const isLight = tone === 'light';
-  const full = [{ name: 'Strona główna', path: '/' }, ...items];
+  const full = [{ name: t(getLang()).common.home, path: '/' }, ...items];
   return (
     <>
-      <nav aria-label="Ścieżka nawigacji" className="text-[0.72rem] uppercase tracking-wide2">
+      <nav aria-label={t(getLang()).a11y.breadcrumbs} className="text-[0.72rem] uppercase tracking-wide2">
         <ol className="flex flex-wrap items-center gap-2">
           {full.map((c, i) => {
             const last = i === full.length - 1;
@@ -146,12 +148,12 @@ export function Breadcrumbs({
                 {last ? (
                   <span className={isLight ? 'text-ivory/70' : 'text-navy/55'}>{c.name}</span>
                 ) : (
-                  <Link
+                  <LangLink
                     href={c.path}
                     className={cn('transition-colors', isLight ? 'text-ivory/80 hover:text-ivory' : 'text-navy/70 hover:text-navy')}
                   >
                     {c.name}
-                  </Link>
+                  </LangLink>
                 )}
                 {!last && <span className={isLight ? 'text-ivory/40' : 'text-navy/30'}>/</span>}
               </li>
@@ -169,7 +171,7 @@ export function StatusPill({ status }: { status: HorseStatus }) {
   return (
     <span className={cn('status-pill bg-ivory/80', s.tone)}>
       <span className={cn('status-dot', s.dot)} />
-      {s.label}
+      {t(getLang()).status[status]}
     </span>
   );
 }
@@ -196,25 +198,14 @@ export function EmptyState({
       <Ornament className="mx-auto mt-4" />
       <p className="prose-lux mx-auto mt-3 text-charcoal/70">{message}</p>
       {action && (
-        <Link href={action.href} className="btn-ghost mt-6">
+        <LangLink href={action.href} className="btn-ghost mt-6">
           {action.label}
-        </Link>
+        </LangLink>
       )}
     </div>
   );
 }
 
-export function Ornament({ className }: { className?: string }) {
-  // Delikatny mosiężny liść — motyw z logo (laur), używany jako separator.
-  return (
-    <svg viewBox="0 0 120 24" className={cn('ornament h-4 w-24 text-brass', className)} fill="none" aria-hidden="true">
-      <path d="M2 12h38M82 12h38" stroke="currentColor" strokeWidth="1" />
-      <path
-        d="M60 4c-3 3-3 5 0 8 3-3 3-5 0-8ZM60 20c-3-3-3-5 0-8 3 3 3 5 0 8Z"
-        stroke="currentColor"
-        strokeWidth="1"
-      />
-      <circle cx="60" cy="12" r="1.4" fill="currentColor" />
-    </svg>
-  );
-}
+import { Ornament } from './Ornament';
+
+export { Ornament };

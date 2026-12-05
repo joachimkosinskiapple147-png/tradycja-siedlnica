@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import type { Lang } from '@/lib/lang';
+import { t } from '@/lib/dict';
 import { cn } from '@/lib/utils';
 
 export type LightboxImage = { url: string; alt: string; caption?: string };
@@ -11,13 +13,16 @@ export default function Lightbox({
   index,
   onClose,
   rotateHint = false,
+  lang,
 }: {
   images: LightboxImage[];
   index: number | null;
   onClose: () => void;
   /** Pokaż podpowiedź „obróć telefon" w pionie na dotykowych (rodowody, szerokie tablice). */
   rotateHint?: boolean;
+  lang?: Lang;
 }) {
+  const d = t(lang ?? 'pl');
   const [current, setCurrent] = useState(index ?? 0);
   const touchX = useRef<number | null>(null);
 
@@ -52,7 +57,7 @@ export default function Lightbox({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Podgląd zdjęcia"
+      aria-label={d.lightbox.preview}
       className="lightbox-backdrop fixed inset-0 z-[80] flex flex-col bg-navy-deep/97"
       onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
@@ -69,7 +74,7 @@ export default function Lightbox({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Zamknij podgląd"
+          aria-label={d.lightbox.closePreview}
           className="inline-flex h-11 w-11 items-center justify-center text-ivory/80 hover:text-ivory"
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -81,7 +86,7 @@ export default function Lightbox({
       {rotateHint && (
         <p className="mx-auto hidden items-center gap-2 px-6 pt-1 text-center text-[0.78rem] font-semibold text-ivory/75 [@media(pointer:coarse)]:portrait:flex">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" stroke="currentColor" strokeWidth="1.6"/><path d="M11 18h2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
-          Obróć telefon poziomo, żeby zobaczyć całość
+          {d.lightbox.rotateHint}
         </p>
       )}
       <div className="relative flex flex-1 items-center justify-center px-0 pb-0 sm:px-3 sm:pb-3">
@@ -89,7 +94,7 @@ export default function Lightbox({
           <button
             type="button"
             onClick={() => go(-1)}
-            aria-label="Poprzednie"
+            aria-label={d.lightbox.prev}
             className="absolute left-3 z-10 inline-flex h-12 w-12 items-center justify-center text-ivory/70 hover:text-ivory"
           >
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -111,7 +116,7 @@ export default function Lightbox({
           <button
             type="button"
             onClick={() => go(1)}
-            aria-label="Następne"
+            aria-label={d.lightbox.next}
             className="absolute right-3 z-10 inline-flex h-12 w-12 items-center justify-center text-ivory/70 hover:text-ivory"
           >
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">

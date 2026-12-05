@@ -1,10 +1,10 @@
-import Link from 'next/link';
+import { LangLink } from '@/components/ui/LangLink';
 import Image from 'next/image';
 import type { Rider } from '@/lib/types';
 
 export default function RiderCard({ rider, priority = false }: { rider: Rider; priority?: boolean }) {
   return (
-    <Link href={`/jezdcy/${rider.slug}`} className="group block animate-rise motion-safe:animate-pop" style={{ animationDuration: '0.6s' }}>
+    <LangLink href={`/jezdcy/${rider.slug}`} className="group block animate-rise motion-safe:animate-pop" style={{ animationDuration: '0.6s' }}>
       <article className="card-app card-lift flex h-full flex-col !rounded-3xl transition-all duration-500 ease-editorial hover:-translate-y-1.5 hover:shadow-[0_25px_70px_-25px_rgba(16,26,36,0.45)]">
         <div className="relative aspect-[3/4] overflow-hidden rounded-t-3xl">
           <Image src={rider.image.url} alt={rider.image.alt || rider.name} fill priority={priority}
@@ -30,6 +30,6 @@ export default function RiderCard({ rider, priority = false }: { rider: Rider; p
           </div>
         </div>
       </article>
-    </Link>
+    </LangLink>
   );
 }

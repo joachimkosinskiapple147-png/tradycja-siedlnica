@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { uniqueSlug } from '@/lib/slug';
 import { dbErr, dbHint } from '@/lib/dbError';
+import { parseTranslationsJson } from '@/lib/action-helpers';
 
 async function requireUser() {
   const supabase = createClient();
@@ -171,6 +172,7 @@ export async function saveStallion(_prev: ActionResult, fd: FormData): Promise<A
   // zapis powtarzamy bez nich (fallback kompatybilny).
   const extendedRow = {
     ...baseRow,
+    translations: parseTranslationsJson(fd),
     gallery,
     videos,
     damsire: str(fd, 'damsire') || null,
@@ -310,7 +312,7 @@ export async function saveLegend(_prev: ActionResult, fd: FormData): Promise<Act
     publish: str(fd, 'publish') || 'opublikowany',
   };
 
-  const extendedRow = { ...baseRow, gallery, videos };
+  const extendedRow = { ...baseRow, translations: parseTranslationsJson(fd), gallery, videos };
 
   async function persistLegend(row: Record<string, unknown>): Promise<string | null> {
     if (id) {

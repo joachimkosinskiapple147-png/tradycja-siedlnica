@@ -1,6 +1,9 @@
 'use client';
 
 import { useFormStatus } from 'react-dom';
+import type { Lang } from '@/lib/lang';
+import { withLang } from '@/lib/lang';
+import { t } from '@/lib/dict';
 import { cn } from '@/lib/utils';
 
 export function Field({
@@ -81,13 +84,14 @@ export function TextArea({
   );
 }
 
-export function Consent({ error }: { error?: string }) {
+export function Consent({ error, lang }: { error?: string; lang: Lang }) {
+  const d = t(lang);
   return (
     <label className="flex items-start gap-3 text-sm text-charcoal/75">
       <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 shrink-0 accent-forest" />
       <span>
-        Wyrażam zgodę na przetwarzanie moich danych osobowych w celu odpowiedzi na zapytanie zgodnie z{' '}
-        <a href="/polityka-prywatnosci" className="link-underline text-navy">polityką prywatności</a>. *
+        {d.forms.consentPrefix}{' '}
+        <a href={withLang(lang, '/polityka-prywatnosci')} className="link-underline text-navy">{d.forms.consentLink}</a>{d.forms.consentSuffix}
         {error && <span className="mt-1 block text-xs text-red-600">{error}</span>}
       </span>
     </label>
@@ -106,11 +110,13 @@ export function Honeypot() {
   );
 }
 
-export function SubmitButton({ label = 'Wyślij wiadomość' }: { label?: string }) {
+export function SubmitButton({ label, lang, sending }: { label?: string; lang?: Lang; sending?: string }) {
   const { pending } = useFormStatus();
+  const fallback = lang ? t(lang).forms.sendMessage : 'Wyślij wiadomość';
+  const sendingLabel = sending ?? (lang ? t(lang).forms.sending : 'Wysyłanie…');
   return (
     <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto disabled:opacity-60">
-      {pending ? 'Wysyłanie…' : label}
+      {pending ? sendingLabel : (label ?? fallback)}
     </button>
   );
 }

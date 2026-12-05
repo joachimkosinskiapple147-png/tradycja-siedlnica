@@ -6,12 +6,23 @@ import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import type { AboutPhoto, AboutValue, HomeContent, HomeSection, OpeningHoursRow, PageHeaders, PageHeadersKey, SiteSettings } from '@/lib/types';
 import { dbErr, dbHint } from '@/lib/dbError';
+import { isMissingColumnErr, parseLangJson } from '@/lib/action-helpers';
 
 async function requireUser() {
   const supabase = createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect('/admin/login');
   return supabase;
+}
+
+/** Zbiera pola settings_<lang>_<pole> z formularza ustawień. */
+function pickSettingsLang(fd: FormData, lang: string): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const k of ['footer_text', 'seo_title', 'seo_description', 'hours_note']) {
+    const v = fd.get(`settings_${lang}_${k}`);
+    if (typeof v === 'string' && v.trim()) out[k] = v.trim();
+  }
+  return out;
 }
 
 type ActionResult = { ok: boolean; message: string };
@@ -31,22 +42,50 @@ export async function saveTimeline(_prev: ActionResult, fd: FormData): Promise<A
   const descriptions = fd.getAll('description').map(String);
   const imageUrls = fd.getAll('image_url').map(String);
   const imageAlts = fd.getAll('image_alt').map(String);
+  const entryTrs = fd.getAll('entry_translations').map(String);
+
+  function parseEntryTr(i: number): Record<string, unknown> | undefined {
+    try {
+      const v = JSON.parse(entryTrs[i] ?? '{}') as unknown;
+      if (v && typeof v === 'object' && Object.keys(v).length) return v as Record<string, unknown>;
+    } catch {
+      /* brak */
+    }
+    return undefined;
+  }
 
   try {
     await supabase.from('timeline_entries').delete().neq('id', '00000000-0000-0000-0000-000000000000');
     const rows = years
-      .map((year, i) => ({
-        year: year.trim(),
-        title: titles[i]?.trim() ?? '',
-        description: descriptions[i]?.trim() || null,
-        image_url: imageUrls[i]?.trim() || null,
-        image_alt: imageAlts[i]?.trim() || null,
-        position: i,
-      }))
+      .map((year, i) => {
+        const row: Record<string, unknown> = {
+          year: year.trim(),
+          title: titles[i]?.trim() ?? '',
+          description: descriptions[i]?.trim() || null,
+          image_url: imageUrls[i]?.trim() || null,
+          image_alt: imageAlts[i]?.trim() || null,
+          position: i,
+        };
+        const vtr = parseEntryTr(i);
+        if (vtr) row.translations = vtr;
+        return row;
+      })
       .filter((r) => r.year && r.title);
     if (rows.length) {
-      const { error } = await supabase.from('timeline_entries').insert(rows);
-      if (error) throw error;
+      try {
+        const { error } = await supabase.from('timeline_entries').insert(rows);
+        if (error) throw error;
+      } catch (e) {
+        // Stara baza bez kolumny translations (przed migracją 0005).
+        if (!isMissingColumnErr(e)) throw e;
+        const stripped = rows.map((r) => {
+          const { translations, ...rest } = r;
+          void translations;
+          return rest;
+        });
+        const { error } = await supabase.from('timeline_entries').insert(stripped);
+        if (error) throw error;
+      }
     }
   } catch (e) {
     console.error('[saveTimeline]', e);
@@ -81,6 +120,8 @@ export async function saveAboutContent(_prev: ActionResult, fd: FormData): Promi
     intro_image_alt: str(fd, 'intro_image_alt'),
     values,
     obiekty,
+    en: parseLangJson(fd, 'about_en_json'),
+    de: parseLangJson(fd, 'about_de_json'),
   };
   try {
     const { error } = await supabase
@@ -104,13 +145,15 @@ export async function savePageHeaders(_prev: ActionResult, fd: FormData): Promis
   if (!isSupabaseConfigured) return { ok: false, message: 'Skonfiguruj Supabase, aby zapisywać dane.' };
   const supabase = await requireUser();
 
-  const value = {} as PageHeaders;
+  const value = {} as PageHeaders & { en: unknown; de: unknown };
   HEADERS_KEYS.forEach((k) => {
     value[k] = {
       image_url: str(fd, `headers_${k}_image_url`),
       image_alt: str(fd, `headers_${k}_image_alt`),
     };
   });
+  (value as Record<string, unknown>).en = parseLangJson(fd, 'headers_en_json');
+  (value as Record<string, unknown>).de = parseLangJson(fd, 'headers_de_json');
   try {
     const { error } = await supabase
       .from('page_content')
@@ -155,7 +198,7 @@ export async function saveHomeContent(_prev: ActionResult, fd: FormData): Promis
     // brak odczytu = zostawiamy puste, zapis i tak przejdzie
   }
 
-  const value: HomeContent = {
+  const value: HomeContent & { en: Record<string, unknown>; de: Record<string, unknown> } = {
     hero_eyebrow: str(fd, 'hero_eyebrow'),
     hero_heading: str(fd, 'hero_heading'),
     hero_description: str(fd, 'hero_description'),
@@ -185,6 +228,8 @@ export async function saveHomeContent(_prev: ActionResult, fd: FormData): Promis
     featured_event_ids: existingFeaturedEventIds,
     featured_album_ids: fd.getAll('featured_album_id').map(String).filter(Boolean),
     sections,
+    en: parseLangJson(fd, 'home_en_json'),
+    de: parseLangJson(fd, 'home_de_json'),
   };
 
   try {
@@ -213,7 +258,7 @@ export async function saveSiteSettings(_prev: ActionResult, fd: FormData): Promi
     .map((day, i) => ({ day: day.trim(), hours: hoursVals[i]?.trim() ?? '' }))
     .filter((h) => h.day && h.hours);
 
-  const value: SiteSettings = {
+  const value: SiteSettings & { en: Record<string, unknown>; de: Record<string, unknown> } = {
     phone: str(fd, 'phone'),
     phone_href: str(fd, 'phone_href'),
     email: str(fd, 'email'),
@@ -232,6 +277,8 @@ export async function saveSiteSettings(_prev: ActionResult, fd: FormData): Promi
     // Zakładka Wydarzenia usunięta na zawsze — na stałe wyłączona.
     show_events: false,
     show_success: fd.get('show_success') === 'on',
+    en: pickSettingsLang(fd, 'en'),
+    de: pickSettingsLang(fd, 'de'),
   };
 
   try {

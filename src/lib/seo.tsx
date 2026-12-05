@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { SITE } from './constants';
+import { t } from './dict';
+import type { Lang } from './lang';
 
 export function buildMetadata(opts: {
   title?: string;
@@ -7,23 +9,36 @@ export function buildMetadata(opts: {
   path?: string;
   image?: string;
   noIndex?: boolean;
+  lang?: 'pl' | 'en' | 'de';
 }): Metadata {
-  const title = opts.title ? `${opts.title} | ${SITE.name}` : `${SITE.name} — ${SITE.tagline}`;
-  const description = opts.description ?? SITE.description;
+  const lang = opts.lang ?? 'pl';
+  const dd = t(lang as Lang);
+  const title = opts.title ? `${opts.title} | ${SITE.name}` : `${SITE.name} — ${dd.site.tagline}`;
+  const description = opts.description ?? dd.site.description;
   const url = `${SITE.url}${opts.path ?? ''}`;
   const image = opts.image ?? '/images/weronika/hero-pomorskie.webp';
+  const withPrefix = (l: string, p: string) => `${SITE.url}${l === 'pl' ? '' : `/${l}`}${p}`;
+  const path = opts.path ?? '';
 
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: withPrefix(lang, path),
+      languages: {
+        pl: withPrefix('pl', path),
+        en: withPrefix('en', path),
+        de: withPrefix('de', path),
+      },
+    },
     robots: opts.noIndex ? { index: false, follow: false } : { index: true, follow: true },
     openGraph: {
       title,
       description,
       url,
       siteName: SITE.name,
-      locale: SITE.locale,
+      locale: lang === 'en' ? 'en_GB' : lang === 'de' ? 'de_DE' : SITE.locale,
+      alternateLocale: ['pl_PL', 'en_GB', 'de_DE'].filter((l) => l !== (lang === 'en' ? 'en_GB' : lang === 'de' ? 'de_DE' : SITE.locale)),
       type: 'website',
       images: [{ url: image, width: 1200, height: 800, alt: SITE.name }],
     },

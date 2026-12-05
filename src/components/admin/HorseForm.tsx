@@ -10,6 +10,7 @@ import { deleteHorse, saveHorse } from '@/actions/admin';
 import { SubmitButton } from '@/components/site/FormBits';
 import ImageUploader, { type ImageRow } from '@/components/admin/ImageUploader';
 import SingleImageField from '@/components/admin/SingleImageField';
+import TranslationsEditor, { type TrState, trFromRow } from '@/components/admin/TranslationsEditor';
 import AchievementsEditor from '@/components/admin/AchievementsEditor';
 import VideoEmbed from '@/components/site/VideoEmbed';
 import { extractYouTubeId } from '@/lib/youtube';
@@ -21,6 +22,7 @@ type VidRow = {
   description: string;
   category: VideoCategory | '';
   publish: boolean;
+  translations?: Record<string, Record<string, string>>;
 };
 
 const inputCls =
@@ -65,8 +67,10 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
       description: v.description ?? '',
       category: v.category ?? '',
       publish: v.publish,
+      translations: (v.translations ?? {}) as VidRow['translations'],
     })) ?? []
   );
+  const [tr, setTr] = useState<TrState>(() => trFromRow(horse?.translations));
   // Zdjęcie tablicy rodowodowej (drzewo genealogiczne) — to naprawia „nie działa rodowód".
   const [pedImageUrl, setPedImageUrl] = useState(horse?.pedigree?.image_url ?? '');
   const [pedImageAlt, setPedImageAlt] = useState(horse?.pedigree?.image_alt ?? '');
@@ -111,8 +115,10 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
           <input type="hidden" name="video_description" value={v.description} />
           <input type="hidden" name="video_category" value={v.category} />
           <input type="hidden" name="video_publish" value={v.publish ? 'true' : 'false'} />
+          <input type="hidden" name="video_translations" value={JSON.stringify(v.translations ?? {})} />
         </span>
       ))}
+      <input type="hidden" name="translations_json" value={JSON.stringify(tr)} />
 
       {state.message && (
         <p className={`border px-4 py-3 text-sm ${!state.ok ? 'border-red-300 bg-red-50 text-red-700' : state.message.includes('Uwaga') ? 'border-amber-500/60 bg-amber-50 text-amber-900' : 'border-forest/40 bg-forest/5 text-forest'}`}>
@@ -258,7 +264,9 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
 
                     {preview && (
                       <div className="mt-4 max-w-sm">
-                        <VideoEmbed video={{ id: preview, youtube_id: preview, title: v.title || 'Podgląd', description: v.description, publish: true, position: i }} />
+                        <VideoEmbed video={{ id: preview, youtube_id: preview, title: v.title || 'Podgląd', description: v.description, publish: true, position: i }}
+                          lang="pl"
+                        />
                       </div>
                     )}
                   </div>
@@ -307,6 +315,28 @@ export default function HorseForm({ horse }: { horse?: Horse }) {
           <Section title="SEO">
             <L label="Tytuł SEO"><input name="seo_title" defaultValue={horse?.seo_title ?? ''} className={inputCls} /></L>
             <L label="Opis SEO"><textarea name="seo_description" rows={2} defaultValue={horse?.seo_description ?? ''} className={inputCls} /></L>
+          </Section>
+
+          <Section title="Tłumaczenia EN / DE">
+            <p className="text-[0.8rem] text-charcoal/60">Które pola przetłumaczyć — resztę strona pokaże po polsku.</p>
+            <TranslationsEditor
+              value={tr}
+              onChange={setTr}
+              fields={[
+                { key: 'breed', label: 'Rasa' },
+                { key: 'color', label: 'Maść' },
+                { key: 'origin', label: 'Pochodzenie' },
+                { key: 'discipline', label: 'Przeznaczenie' },
+                { key: 'training_level', label: 'Poziom wyszkolenia' },
+                { key: 'temperament', label: 'Charakter' },
+                { key: 'training_state', label: 'Stan treningu' },
+                { key: 'achievements', label: 'Osiągnięcia', multiline: true },
+                { key: 'description', label: 'Opis konia', multiline: true },
+                { key: 'price', label: 'Cena' },
+                { key: 'seo_title', label: 'Tytuł SEO' },
+                { key: 'seo_description', label: 'Opis SEO', multiline: true },
+              ]}
+            />
           </Section>
         </div>
 

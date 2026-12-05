@@ -1,4 +1,5 @@
-import { formatDatePl } from '@/lib/utils';
+import type { Lang } from '@/lib/lang';
+import { formatDateLoc } from '@/lib/lang';
 
 export interface AchievementEntry {
   /** Data ISO (YYYY-MM-DD) — opcjonalna, ale zalecana. */
@@ -59,9 +60,7 @@ export function serializeAchievements(rows: AchievementEntry[]): string {
   return JSON.stringify(clean);
 }
 
-export function formatAchievementDate(iso?: string): string | null {
+export function formatAchievementDate(iso?: string, lang?: Lang): string | null {
   if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return formatDatePl(iso);
+  return formatDateLoc(iso, lang ?? 'pl');
 }

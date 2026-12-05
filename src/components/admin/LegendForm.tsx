@@ -7,6 +7,7 @@ import Link from 'next/link';
 import type { Legend } from '@/lib/types';
 import { saveLegend } from '@/actions/team';
 import { SubmitButton } from '@/components/site/FormBits';
+import TranslationsEditor, { type TrState, trFromRow } from '@/components/admin/TranslationsEditor';
 import SingleImageField from '@/components/admin/SingleImageField';
 import AchievementsEditor from '@/components/admin/AchievementsEditor';
 import ImageUploader, { type ImageRow } from '@/components/admin/ImageUploader';
@@ -45,6 +46,7 @@ export default function LegendForm({ legend }: { legend?: Legend }) {
     if (state.ok && state.id) router.push(`/admin/legendy/${state.id}?zapisano=1`);
   }, [state, router]);
   const [image, setImage] = useState({ url: legend?.image.url ?? '', alt: legend?.image.alt ?? '' });
+  const [tr, setTr] = useState<TrState>(() => trFromRow(legend?.translations));
   const [gallery, setGallery] = useState<ImageRow[]>(
     legend?.gallery.map((g) => ({ url: g.url, alt: g.alt ?? '', caption: '' })) ?? []
   );
@@ -75,6 +77,8 @@ export default function LegendForm({ legend }: { legend?: Legend }) {
           <input type="hidden" name="video_publish" value={v.publish ? 'true' : 'false'} />
         </span>
       ))}
+
+      <input type="hidden" name="translations_json" value={JSON.stringify(tr)} />
 
       {state.message && (
         <p className={`border px-4 py-3 text-sm ${state.ok ? 'border-forest/40 bg-forest/5 text-forest' : 'border-red-300 bg-red-50 text-red-700'}`}>
@@ -181,7 +185,9 @@ export default function LegendForm({ legend }: { legend?: Legend }) {
                   </div>
                   {v.youtube_id && (
                     <div className="mt-4 max-w-sm">
-                      <VideoEmbed video={{ id: v.youtube_id, youtube_id: v.youtube_id, title: v.title || 'Podgląd', publish: true, position: i }} />
+                      <VideoEmbed video={{ id: v.youtube_id, youtube_id: v.youtube_id, title: v.title || 'Podgląd', publish: true, position: i }}
+                        lang="pl"
+                      />
                     </div>
                   )}
                 </div>
@@ -215,6 +221,22 @@ export default function LegendForm({ legend }: { legend?: Legend }) {
                 <input name="position" type="number" defaultValue={legend?.position ?? 0} className={inputCls} />
               </L>
             </Section>
+
+<Section title="Tłumaczenia EN / DE">
+            <p className="text-[0.8rem] text-charcoal/60">Które pola przetłumaczyć — resztę strona pokaże po polsku.</p>
+            <TranslationsEditor
+              value={tr}
+              onChange={setTr}
+              fields={[
+                { key: 'breed', label: 'Rasa' },
+                { key: 'color', label: 'Maść' },
+                { key: 'years_at_stable', label: 'Lata w stajni' },
+                { key: 'where_now', label: 'Gdzie jest dziś' },
+                { key: 'achievements', label: 'Osiągnięcia', multiline: true },
+                { key: 'story', label: 'Historia', multiline: true },
+              ]}
+            />
+          </Section>
 
             <div className="flex flex-col gap-3">
               <SubmitButton label={legend ? 'Zapisz zmiany' : 'Dodaj legendę'} />

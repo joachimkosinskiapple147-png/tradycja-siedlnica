@@ -17,8 +17,40 @@ export default function AboutForm({ about }: { about: AboutContent }) {
   const [values, setValues] = useState(about.values ?? []);
   const [obiekty, setObiekty] = useState<AboutPhoto[]>(about.obiekty ?? []);
 
+  const en = (about.en ?? {}) as Record<string, unknown>;
+  const de = (about.de ?? {}) as Record<string, unknown>;
+  const [introEn, setIntroEn] = useState(typeof en.intro_text === 'string' ? en.intro_text : '');
+  const [introDe, setIntroDe] = useState(typeof de.intro_text === 'string' ? de.intro_text : '');
+  const [valuesEn, setValuesEn] = useState<{ t: string; d: string }[]>(
+    Array.isArray(en.values) ? (en.values as { t: string; d: string }[]) : []
+  );
+  const [valuesDe, setValuesDe] = useState<{ t: string; d: string }[]>(
+    Array.isArray(de.values) ? (de.values as { t: string; d: string }[]) : []
+  );
+  const [objEn, setObjEn] = useState<string[]>(
+    Array.isArray(en.obiekty) ? (en.obiekty as { url: string; alt: string }[]).map((o) => o.alt ?? '') : []
+  );
+  const [objDe, setObjDe] = useState<string[]>(
+    Array.isArray(de.obiekty) ? (de.obiekty as { url: string; alt: string }[]).map((o) => o.alt ?? '') : []
+  );
+
   const setPhoto = (i: number, patch: Partial<AboutPhoto>) =>
     setObiekty(obiekty.map((p, k) => (k === i ? { ...p, ...patch } : p)));
+
+  const enJson = {
+    ...(introEn.trim() ? { intro_text: introEn.trim() } : {}),
+    ...(valuesEn.length && valuesEn.length === values.length ? { values: valuesEn } : {}),
+    ...(objEn.some((a) => a.trim())
+      ? { obiekty: obiekty.map((p, i) => ({ url: p.url, alt: (objEn[i] ?? '').trim() || p.alt })) }
+      : {}),
+  };
+  const deJson = {
+    ...(introDe.trim() ? { intro_text: introDe.trim() } : {}),
+    ...(valuesDe.length && valuesDe.length === values.length ? { values: valuesDe } : {}),
+    ...(objDe.some((a) => a.trim())
+      ? { obiekty: obiekty.map((p, i) => ({ url: p.url, alt: (objDe[i] ?? '').trim() || p.alt })) }
+      : {}),
+  };
 
   return (
     <form action={action} className="space-y-4">
@@ -41,6 +73,8 @@ export default function AboutForm({ about }: { about: AboutContent }) {
           <input type="hidden" name="obiekty_alt" value={p.alt} />
         </span>
       ))}
+      <input type="hidden" name="about_en_json" value={JSON.stringify(enJson)} />
+      <input type="hidden" name="about_de_json" value={JSON.stringify(deJson)} />
 
       <label className="block space-y-1.5">
         <span className={labelCls}>Opis stajni (sekcja „Kim jesteśmy”)</span>
@@ -100,6 +134,36 @@ export default function AboutForm({ about }: { about: AboutContent }) {
           </div>
         ))}
         <button type="button" onClick={() => setObiekty([...obiekty, { url: '', alt: '' }])} className="btn-ghost">+ Dodaj zdjęcie</button>
+      </div>
+
+      <div className="space-y-3 border-t border-navy/10 pt-4">
+        <span className={labelCls}>Tłumaczenia — opis, wartości i podpisy zdjęć (EN / DE)</span>
+        <label className="block space-y-1.5">
+          <span className={labelCls}>Opis stajni (EN)</span>
+          <textarea value={introEn} onChange={(e) => setIntroEn(e.target.value)} rows={4} className={inputCls} />
+        </label>
+        <label className="block space-y-1.5">
+          <span className={labelCls}>Opis stajni (DE)</span>
+          <textarea value={introDe} onChange={(e) => setIntroDe(e.target.value)} rows={4} className={inputCls} />
+        </label>
+        {values.map((v, i) => (
+          <div key={i} className="border border-navy/10 bg-white/60 p-3">
+            <div className="text-[0.7rem] font-bold uppercase tracking-wide2 text-navy">Wartość {i + 1}: {v.t || '—'}</div>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              <input value={valuesEn[i]?.t ?? ''} onChange={(e) => { const n = [...valuesEn]; while (n.length <= i) n.push({ t: '', d: '' }); n[i] = { ...n[i], t: e.target.value }; setValuesEn(n); }} placeholder="Tytuł (EN)" className={inputCls} />
+              <input value={valuesDe[i]?.t ?? ''} onChange={(e) => { const n = [...valuesDe]; while (n.length <= i) n.push({ t: '', d: '' }); n[i] = { ...n[i], t: e.target.value }; setValuesDe(n); }} placeholder="Tytuł (DE)" className={inputCls} />
+              <textarea value={valuesEn[i]?.d ?? ''} onChange={(e) => { const n = [...valuesEn]; while (n.length <= i) n.push({ t: '', d: '' }); n[i] = { ...n[i], d: e.target.value }; setValuesEn(n); }} placeholder="Opis (EN)" rows={2} className={inputCls} />
+              <textarea value={valuesDe[i]?.d ?? ''} onChange={(e) => { const n = [...valuesDe]; while (n.length <= i) n.push({ t: '', d: '' }); n[i] = { ...n[i], d: e.target.value }; setValuesDe(n); }} placeholder="Opis (DE)" rows={2} className={inputCls} />
+            </div>
+          </div>
+        ))}
+        {obiekty.filter((p) => p.url).map((p, i) => (
+          <div key={`${p.url}-${i}`} className="grid gap-2 border border-navy/10 bg-white/60 p-3 sm:grid-cols-2">
+            <div className="text-[0.7rem] font-bold uppercase tracking-wide2 text-navy sm:col-span-2">Podpis: {p.alt || p.url}</div>
+            <input value={objEn[i] ?? ''} onChange={(e) => { const n = [...objEn]; n[i] = e.target.value; setObjEn(n); }} placeholder="Podpis (EN)" className={inputCls} />
+            <input value={objDe[i] ?? ''} onChange={(e) => { const n = [...objDe]; n[i] = e.target.value; setObjDe(n); }} placeholder="Podpis (DE)" className={inputCls} />
+          </div>
+        ))}
       </div>
 
       <SubmitButton label="Zapisz opis stajni" />

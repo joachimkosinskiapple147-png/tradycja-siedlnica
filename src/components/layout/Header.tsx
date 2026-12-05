@@ -2,33 +2,30 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { withLang } from '@/lib/lang';
 import { usePathname } from 'next/navigation';
-import { NAV, GALLERY_NAV } from '@/lib/constants';
+import { navItems } from '@/lib/dict';
+import { stripLang } from '@/lib/lang';
+import type { Lang } from '@/lib/lang';
+import { t } from '@/lib/dict';
 import { cn } from '@/lib/utils';
 import Logo from './Logo';
 import MobileNav from './MobileNav';
+import { LangSwitcher } from './LangSwitcher';
 
 export interface NavVisibility {
   showGallery: boolean;
   showSuccess: boolean;
 }
 
-function visibleNav(visibility?: NavVisibility) {
-  const base = NAV.filter((item) => {
-    if (item.href === '/sukcesy' && !visibility?.showSuccess) return false;
-    return true;
-  });
-  const extra = [
-    ...(visibility?.showGallery ? [GALLERY_NAV] : []),
-  ];
-  return [...base, ...extra];
-}
-
-export default function Header({ phone, phoneHref, visibility }: { phone: string; phoneHref: string; visibility?: NavVisibility }) {
+export default function Header({ phone, phoneHref, visibility, lang }: { phone: string; phoneHref: string; visibility?: NavVisibility; lang: Lang }) {
   const [hidden, setHidden] = useState(false);
   const [progress, setProgress] = useState(0);
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
+  const rawPath = usePathname();
+  const pathname = stripLang(rawPath ?? '/');
+  const items = navItems(lang, visibility);
+  const d = t(lang);
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -55,17 +52,17 @@ export default function Header({ phone, phoneHref, visibility }: { phone: string
         )}
       >
         <div className="shell-wide flex h-[64px] items-center justify-between gap-3 md:h-[68px]">
-          <Link href="/" aria-label="Strona główna — Tradycja Siedlnica" className="shrink-0">
+          <Link href={withLang(lang, "/")} aria-label={d.header.homeAria} className="shrink-0">
             <Logo variant="light" />
           </Link>
 
-          <nav aria-label="Główne" className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 lg:flex">
-            {visibleNav(visibility).slice(1).filter((item) => item.label !== 'Konie' && item.label !== 'Stanówka').map((item) => {
+          <nav aria-label={d.header.mainNav} className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 lg:flex">
+            {items.slice(1).filter((item) => item.href !== '/konie' && item.href !== '/stanowka').map((item) => {
               const active = pathname === item.href || (item.href !== '/' && pathname?.startsWith(item.href));
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={withLang(lang, item.href)}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'whitespace-nowrap rounded-full px-3 py-2 text-[0.76rem] font-semibold uppercase tracking-wide2 transition-all duration-300',
@@ -88,22 +85,23 @@ export default function Header({ phone, phoneHref, visibility }: { phone: string
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-green-600" aria-hidden="true" />
               {phone}
             </a>
-            <Link href="/konie" className="btn-primary hidden !px-4 !py-2.5 text-[0.74rem] md:inline-flex">
-              Konie
+            <Link href={withLang(lang, "/konie")} className="btn-primary hidden !px-4 !py-2.5 text-[0.74rem] md:inline-flex">
+              {d.nav.horses}
             </Link>
-            <Link href="/stanowka" className="btn-brass hidden !px-4 !py-2.5 text-[0.74rem] lg:inline-flex">
-              Stanówka
+            <Link href={withLang(lang, "/stanowka")} className="btn-brass hidden !px-4 !py-2.5 text-[0.74rem] lg:inline-flex">
+              {d.nav.stallions}
             </Link>
-            <Link href="/konie" className="btn-primary !px-3 !py-2 text-[0.68rem] md:hidden" aria-label="Konie">
-              Konie
+            <Link href={withLang(lang, "/konie")} className="btn-primary !px-3 !py-2 text-[0.68rem] md:hidden" aria-label={d.nav.horses}>
+              {d.nav.horses}
             </Link>
-            <Link href="/stanowka" className="btn-brass !px-3 !py-2 text-[0.68rem] lg:hidden" aria-label="Stanówka">
-              Stanówka
+            <Link href={withLang(lang, "/stanowka")} className="btn-brass !px-3 !py-2 text-[0.68rem] lg:hidden" aria-label={d.nav.stallions}>
+              {d.nav.stallions}
             </Link>
+            <LangSwitcher className="hidden md:flex" />
             <button
               type="button"
               onClick={() => setOpen(true)}
-              aria-label="Otwórz menu"
+              aria-label={d.header.openMenu}
               className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-navy hover:bg-navy/5 lg:hidden"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -115,7 +113,7 @@ export default function Header({ phone, phoneHref, visibility }: { phone: string
         <span className="scroll-progress" style={{ width: `${Math.round(progress * 100)}%` }} aria-hidden="true" />
       </header>
 
-      <MobileNav open={open} onClose={() => setOpen(false)} phone={phone} phoneHref={phoneHref} visibility={visibility} />
+      <MobileNav open={open} onClose={() => setOpen(false)} phone={phone} phoneHref={phoneHref} visibility={visibility} lang={lang} />
     </>
   );
 }

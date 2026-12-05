@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { uniqueSlug } from '@/lib/slug';
 import { dbErr, dbHint } from '@/lib/dbError';
+import { isMissingColumnErr, parseTranslationsJson } from '@/lib/action-helpers';
 
 async function requireUser() {
   const supabase = createClient();
@@ -49,16 +50,27 @@ export async function saveOffer(_prev: ActionResult, fd: FormData): Promise<Acti
     active: fd.get('active') === 'on',
     position: numOrNull(fd, 'position') ?? 0,
   };
+  const fullOfferRow = { ...offerRow, translations: parseTranslationsJson(fd) };
+
+  async function persistOffer(row: Record<string, unknown>): Promise<string | null> {
+    if (id) {
+      const { error } = await supabase.from('offers').update(row).eq('id', id);
+      if (error) throw error;
+      return id;
+    }
+    const { data, error } = await supabase.from('offers').insert(row).select('id').single();
+    if (error) throw error;
+    return data.id as string;
+  }
 
   let offerId = id;
   try {
-    if (id) {
-      const { error } = await supabase.from('offers').update(offerRow).eq('id', id);
-      if (error) throw error;
-    } else {
-      const { data, error } = await supabase.from('offers').insert(offerRow).select('id').single();
-      if (error) throw error;
-      offerId = data.id;
+    try {
+      offerId = await persistOffer(Object.keys(fullOfferRow.translations as object).length ? fullOfferRow : offerRow);
+    } catch (e) {
+      // Stara baza bez kolumny translations (przed migracją 0005).
+      if (!isMissingColumnErr(e)) throw e;
+      offerId = await persistOffer(offerRow);
     }
   } catch (e) {
     console.error('[saveOffer]', e);

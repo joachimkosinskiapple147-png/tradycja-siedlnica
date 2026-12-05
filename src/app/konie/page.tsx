@@ -1,5 +1,7 @@
-import Link from 'next/link';
+import { LangLink } from '@/components/ui/LangLink';
 import { getHorses, getHorseFilterOptions, getPageHeaders } from '@/lib/data/queries';
+import { getLang } from '@/lib/i18n';
+import { t } from '@/lib/dict';
 import { buildMetadata } from '@/lib/seo';
 import { PageSlim, EmptyState } from '@/components/ui/Primitives';
 import HorseCard from '@/components/site/HorseCard';
@@ -8,12 +10,11 @@ import Reveal from '@/components/ui/Reveal';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = buildMetadata({
-  title: 'Konie',
-  description:
-    'Katalog koni z hodowli Tradycja Siedlnica — konie sportowe, rekreacyjne i materiał hodowlany.',
-  path: '/konie',
-});
+export async function generateMetadata() {
+  const lang = getLang();
+  const d = t(lang);
+  return buildMetadata({ title: d.pages.horsesMeta.title, description: d.pages.horsesMeta.desc, path: '/konie', lang });
+}
 
 const PER_PAGE = 9;
 
@@ -27,6 +28,8 @@ export default async function HorsesPage({
   const all = await getHorses();
   const { breeds, disciplines } = getHorseFilterOptions(all);
   const headers = await getPageHeaders();
+  const lang = getLang();
+  const d = t(lang);
   const filtered = await getHorses({
     status: searchParams.status,
     sex: searchParams.sex,
@@ -37,7 +40,7 @@ export default async function HorsesPage({
 
   const sort = searchParams.sort ?? '';
   const sorted = [...filtered].sort((a, b) => {
-    if (sort === 'name') return a.name.localeCompare(b.name, 'pl');
+    if (sort === 'name') return a.name.localeCompare(b.name, lang);
     if (sort === 'new') return (b.birth_year ?? 0) - (a.birth_year ?? 0);
     if (sort === 'old') return (a.birth_year ?? 9999) - (b.birth_year ?? 9999);
     return Number(b.featured) - Number(a.featured) || a.position - b.position;
@@ -56,19 +59,19 @@ export default async function HorsesPage({
   return (
     <>
       <PageSlim
-        eyebrow="Katalog"
-        title="Konie"
-        crumbs={[{ name: 'Konie', path: '/konie' }]}
+        eyebrow={d.pages.horses.eyebrow}
+        title={d.pages.horses.title}
+        crumbs={[{ name: d.pages.horses.title, path: '/konie' }]}
         bg={headers.konie.image_url}
       />
 
-      <HorseFilters breeds={breeds} disciplines={disciplines} total={sorted.length} />
+      <HorseFilters breeds={breeds} disciplines={disciplines} total={sorted.length} lang={lang} />
 
       <div className="border-b border-navy/12 bg-cream">
         <div className="shell-wide flex flex-wrap items-center justify-center gap-2 py-3.5">
-          <Link href="/konie" className="chip !border-navy !bg-navy !text-ivory">Konie sportowe</Link>
-          <Link href="/na-sprzedaz" className="chip transition-colors hover:!border-navy hover:!text-navy">Na sprzedaż →</Link>
-          <Link href="/stanowka" className="chip transition-colors hover:!border-navy hover:!text-navy">Stanówka →</Link>
+          <LangLink href="/konie" className="chip !border-navy !bg-navy !text-ivory">{d.pages.horses.sportHorses}</LangLink>
+          <LangLink href="/na-sprzedaz" className="chip transition-colors hover:!border-navy hover:!text-navy">{d.pages.horses.forSale} →</LangLink>
+          <LangLink href="/stanowka" className="chip transition-colors hover:!border-navy hover:!text-navy">{d.pages.horses.stallions} →</LangLink>
         </div>
       </div>
 
@@ -76,9 +79,9 @@ export default async function HorsesPage({
         <div className="shell">
           {pageItems.length === 0 ? (
             <EmptyState
-              title={hasFilters ? 'Brak koni dla tych filtrów' : 'Brak koni w katalogu'}
-              message={hasFilters ? 'Zmień lub wyczyść filtry powyżej.' : 'Skontaktuj się z nami — chętnie pomożemy dobrać konia.'}
-              action={{ label: 'Kontakt', href: '/kontakt' }}
+              title={hasFilters ? d.pages.horses.emptyFiltered : d.pages.horses.emptyCatalog}
+              message={hasFilters ? d.pages.horses.emptyFilteredMsg : d.pages.horses.emptyCatalogMsg}
+              action={{ label: d.pages.horses.contactAction, href: '/kontakt' }}
             />
           ) : (
             <>
@@ -91,9 +94,9 @@ export default async function HorsesPage({
               </div>
 
               {totalPages > 1 && (
-                <nav aria-label="Paginacja" className="mt-16 flex items-center justify-center gap-2">
+                <nav aria-label={d.pages.horses.pagination} className="mt-16 flex items-center justify-center gap-2">
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
-                    <Link
+                    <LangLink
                       key={pg}
                       href={pg === 1 ? '/konie' : `/konie?strona=${pg}`}
                       aria-current={pg === safePage ? 'page' : undefined}
@@ -104,7 +107,7 @@ export default async function HorsesPage({
                       }
                     >
                       {pg}
-                    </Link>
+                    </LangLink>
                   ))}
                 </nav>
               )}

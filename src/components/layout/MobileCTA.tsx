@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { LangLink } from '@/components/ui/LangLink';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -21,12 +21,12 @@ export default function MobileCTA({ phoneHref }: { phoneHref: string }) {
         <a href={`tel:${phoneHref}`} className="flex items-center justify-center gap-1.5 rounded-xl py-3 text-[0.72rem] font-bold uppercase tracking-wide2 text-navy active:scale-[0.97]">
           Zadzwoń
         </a>
-        <Link href="/konie" className="flex items-center justify-center rounded-xl bg-navy py-3 text-[0.72rem] font-bold uppercase tracking-wide2 text-ivory active:scale-[0.97]">
+        <LangLink href="/konie" className="flex items-center justify-center rounded-xl bg-navy py-3 text-[0.72rem] font-bold uppercase tracking-wide2 text-ivory active:scale-[0.97]">
           Konie
-        </Link>
-        <Link href="/stanowka" className="flex items-center justify-center rounded-xl bg-brass py-3 text-[0.72rem] font-bold uppercase tracking-wide2 text-navy active:scale-[0.97]">
+        </LangLink>
+        <LangLink href="/stanowka" className="flex items-center justify-center rounded-xl bg-brass py-3 text-[0.72rem] font-bold uppercase tracking-wide2 text-navy active:scale-[0.97]">
           Stanówka
-        </Link>
+        </LangLink>
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { uniqueSlug } from '@/lib/slug';
 import { dbErr, dbHint } from '@/lib/dbError';
+import { isMissingColumnErr, parseTranslationsJson } from '@/lib/action-helpers';
 
 async function requireUser() {
   const supabase = createClient();
@@ -46,16 +47,27 @@ export async function saveAlbum(_prev: ActionResult, fd: FormData): Promise<Acti
     publish: str(fd, 'publish') || 'szkic',
     position: numOrNull(fd, 'position') ?? 0,
   };
+  const fullAlbumRow = { ...albumRow, translations: parseTranslationsJson(fd) };
+
+  async function persistAlbum(row: Record<string, unknown>): Promise<string | null> {
+    if (id) {
+      const { error } = await supabase.from('albums').update(row).eq('id', id);
+      if (error) throw error;
+      return id;
+    }
+    const { data, error } = await supabase.from('albums').insert(row).select('id').single();
+    if (error) throw error;
+    return data.id as string;
+  }
 
   let albumId = id;
   try {
-    if (id) {
-      const { error } = await supabase.from('albums').update(albumRow).eq('id', id);
-      if (error) throw error;
-    } else {
-      const { data, error } = await supabase.from('albums').insert(albumRow).select('id').single();
-      if (error) throw error;
-      albumId = data.id;
+    try {
+      albumId = await persistAlbum(Object.keys(fullAlbumRow.translations as object).length ? fullAlbumRow : albumRow);
+    } catch (e) {
+      // Stara baza bez kolumny translations (przed migracją 0005).
+      if (!isMissingColumnErr(e)) throw e;
+      albumId = await persistAlbum(albumRow);
     }
 
     const urls = fd.getAll('image_url').map(String).map((s) => s.trim()).filter(Boolean);

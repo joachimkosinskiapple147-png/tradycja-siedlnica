@@ -7,6 +7,7 @@ import Link from 'next/link';
 import type { Offer } from '@/lib/types';
 import { saveOffer } from '@/actions/offers';
 import { SubmitButton } from '@/components/site/FormBits';
+import TranslationsEditor, { type TrState, trFromRow } from '@/components/admin/TranslationsEditor';
 import SingleImageField from '@/components/admin/SingleImageField';
 
 const inputCls =
@@ -39,6 +40,7 @@ export default function OfferForm({ offer }: { offer?: Offer }) {
     if (state.ok && state.id) router.push(`/admin/oferta/${state.id}?zapisano=1`);
   }, [state, router]);
   const [image, setImage] = useState({ url: offer?.image.url ?? '', alt: offer?.image.alt ?? '' });
+  const [tr, setTr] = useState<TrState>(() => trFromRow(offer?.translations));
   const [benefits, setBenefits] = useState<string[]>(offer?.benefits?.length ? offer.benefits : ['']);
 
   return (
@@ -49,6 +51,8 @@ export default function OfferForm({ offer }: { offer?: Offer }) {
       {benefits.filter((b) => b.trim()).map((b, i) => (
         <input key={i} type="hidden" name="benefit" value={b} />
       ))}
+
+      <input type="hidden" name="translations_json" value={JSON.stringify(tr)} />
 
       {state.message && (
         <p className={`border px-4 py-3 text-sm ${state.ok ? 'border-forest/40 bg-forest/5 text-forest' : 'border-red-300 bg-red-50 text-red-700'}`}>
@@ -118,6 +122,21 @@ export default function OfferForm({ offer }: { offer?: Offer }) {
                 <input name="position" type="number" defaultValue={offer?.position ?? 0} className={inputCls} />
               </L>
             </Section>
+
+<Section title="Tłumaczenia EN / DE">
+            <p className="text-[0.8rem] text-charcoal/60">Które pola przetłumaczyć — resztę strona pokaże po polsku.</p>
+            <TranslationsEditor
+              value={tr}
+              onChange={setTr}
+              fields={[
+                { key: 'title', label: 'Tytuł' },
+                { key: 'excerpt', label: 'Zajawka', multiline: true },
+                { key: 'body', label: 'Treść', multiline: true },
+                { key: 'price', label: 'Cena' },
+                { key: 'benefits', label: 'Atuty (jeden na linię)', list: true },
+              ]}
+            />
+          </Section>
 
             <div className="flex flex-col gap-3">
               <SubmitButton label={offer ? 'Zapisz zmiany' : 'Utwórz ofertę'} />

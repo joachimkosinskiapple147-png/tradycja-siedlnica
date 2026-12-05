@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import { LangLink } from '@/components/ui/LangLink';
 import { getOffers, getSiteSettings } from '@/lib/data/queries';
 import { buildMetadata } from '@/lib/seo';
 import { PageHero, EmptyState } from '@/components/ui/Primitives';
@@ -61,7 +61,7 @@ export default async function OfferPage() {
                     )}
                     <div className="mt-7 flex flex-wrap items-center gap-4">
                       {offer.price && <span className="text-sm font-medium text-brass-deep">{offer.price}</span>}
-                      <Link href={`/kontakt?temat=${encodeURIComponent(offer.title)}`} className="btn-primary">Zapytaj o ofertę</Link>
+                      <LangLink href={`/kontakt?temat=${encodeURIComponent(offer.title)}`} className="btn-primary">Zapytaj o ofertę</LangLink>
                     </div>
                   </div>
                 </div>
@@ -76,7 +76,7 @@ export default async function OfferPage() {
           <h2 className="mx-auto max-w-2xl text-display-md font-light">Masz pytania o którąś z usług?</h2>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <a href={`tel:${settings.phone_href}`} className="btn-brass">Zadzwoń: {settings.phone}</a>
-            <Link href="/kontakt" className="btn-ghost-light">Napisz do nas</Link>
+            <LangLink href="/kontakt" className="btn-ghost-light">Napisz do nas</LangLink>
           </div>
         </div>
       </section>

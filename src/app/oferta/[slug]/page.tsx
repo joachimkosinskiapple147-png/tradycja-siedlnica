@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import { LangLink } from '@/components/ui/LangLink';
 import { getOffers, getOfferBySlug, getSiteSettings } from '@/lib/data/queries';
 import { isAdmin } from '@/lib/supabase/admin';
 import PreviewBanner from '@/components/admin/PreviewBanner';
@@ -63,9 +63,9 @@ export default async function OfferPage({ params }: { params: { slug: string } }
                 <div className="mt-1 font-display text-2xl font-semibold">{offer.price ?? 'Cena na zapytanie'}</div>
               </div>
               <div className="space-y-2 p-4">
-                <Link href={`/kontakt?temat=${encodeURIComponent(offer.title)}`} className="btn-primary w-full">Zapytaj o ofertę</Link>
+                <LangLink href={`/kontakt?temat=${encodeURIComponent(offer.title)}`} className="btn-primary w-full">Zapytaj o ofertę</LangLink>
                 <a href={`tel:${settings.phone_href}`} className="btn-ghost w-full">Zadzwoń: {settings.phone}</a>
-                <Link href="/oferta" className="btn-ghost w-full !border-transparent">← Cała oferta</Link>
+                <LangLink href="/oferta" className="btn-ghost w-full !border-transparent">← Cała oferta</LangLink>
               </div>
             </div>
           </aside>
@@ -76,7 +76,7 @@ export default async function OfferPage({ params }: { params: { slug: string } }
           <div className="shell">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <h2 className="font-display text-display-sm font-semibold text-navy">Pozostałe usługi</h2>
-              <Link href="/oferta" className="btn-ghost self-start !py-2.5 md:self-auto">Cała oferta</Link>
+              <LangLink href="/oferta" className="btn-ghost self-start !py-2.5 md:self-auto">Cała oferta</LangLink>
             </div>
             <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
               {others.map((o) => (<OfferCard key={o.id} offer={o} />))}

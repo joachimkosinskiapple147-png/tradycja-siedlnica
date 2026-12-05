@@ -95,7 +95,7 @@ export default function AchievementsEditor({ initial }: { initial?: string | nul
       {preview && (
         <div className="overflow-hidden rounded-2xl border border-navy/10 bg-ivory">
           <p className="px-4 pt-3 text-[0.68rem] font-bold uppercase tracking-wide2 text-charcoal/55">Podgląd osi czasu — tak zobaczy ją klient:</p>
-          <div className="p-4"><AchievementsTimeline raw={preview} /></div>
+          <div className="p-4"><AchievementsTimeline raw={preview} lang="pl" /></div>
         </div>
       )}
     </div>

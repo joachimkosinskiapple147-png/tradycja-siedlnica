@@ -1,6 +1,9 @@
-import Link from 'next/link';
+import { LangLink } from '@/components/ui/LangLink';
 import Image from 'next/image';
-import { NAV, GALLERY_NAV, SITE } from '@/lib/constants';
+import { SITE } from '@/lib/constants';
+import { navItems } from '@/lib/dict';
+import type { Lang } from '@/lib/lang';
+import { t } from '@/lib/dict';
 import type { SiteSettings } from '@/lib/types';
 
 const SOCIAL_LABEL: Record<string, string> = {
@@ -9,18 +12,9 @@ const SOCIAL_LABEL: Record<string, string> = {
   social_youtube: 'YouTube',
 };
 
-function visibleNav(settings: SiteSettings) {
-  const base = NAV.filter((item) => {
-    if (item.href === '/sukcesy' && !settings.show_success) return false;
-    return true;
-  });
-  const extra = [
-    ...(settings.show_gallery ? [GALLERY_NAV] : []),
-  ];
-  return [...base, ...extra];
-}
-
-export default function Footer({ settings }: { settings: SiteSettings }) {
+export default function Footer({ settings, lang }: { settings: SiteSettings; lang: Lang }) {
+  const d = t(lang);
+  const items = navItems(lang, { showGallery: settings.show_gallery, showSuccess: settings.show_success });
   const socialLinks = (['social_facebook', 'social_instagram', 'social_youtube'] as const)
     .map((key) => ({ key, url: settings[key] }))
     .filter((s) => s.url);
@@ -40,7 +34,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
             <div className="leading-none text-ivory">
               <div className="font-display text-xl font-semibold">Tradycja Siedlnica</div>
               <div className="mt-1 text-[0.62rem] uppercase tracking-eyebrow text-brass-soft">
-                Sylwester Kosiński · od {SITE.foundedYear}
+                Sylwester Kosiński · {d.footer.since} {SITE.foundedYear}
               </div>
             </div>
           </div>
@@ -48,20 +42,20 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
         </div>
 
         <div className="md:col-span-3">
-          <h2 className="text-[0.68rem] uppercase tracking-eyebrow text-brass-soft">Nawigacja</h2>
+          <h2 className="text-[0.68rem] uppercase tracking-eyebrow text-brass-soft">{d.footer.nav}</h2>
           <ul className="mt-5 space-y-2.5">
-            {visibleNav(settings).map((item) => (
+            {items.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="link-underline text-ivory/80 hover:text-ivory">
+                <LangLink href={item.href} className="link-underline text-ivory/80 hover:text-ivory">
                   {item.label}
-                </Link>
+                </LangLink>
               </li>
             ))}
           </ul>
         </div>
 
         <div className="md:col-span-3">
-          <h2 className="text-[0.68rem] uppercase tracking-eyebrow text-brass-soft">Kontakt</h2>
+          <h2 className="text-[0.68rem] uppercase tracking-eyebrow text-brass-soft">{d.footer.contact}</h2>
           <ul className="mt-5 space-y-3">
             <li>
               <a href={`tel:${settings.phone_href}`} className="link-underline font-display text-2xl text-ivory">
@@ -78,7 +72,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
         </div>
 
         <div className="md:col-span-2">
-          <h2 className="text-[0.68rem] uppercase tracking-eyebrow text-brass-soft">Social</h2>
+          <h2 className="text-[0.68rem] uppercase tracking-eyebrow text-brass-soft">{d.footer.social}</h2>
           {socialLinks.length > 0 ? (
             <ul className="mt-5 space-y-2.5 text-ivory/80">
               {socialLinks.map((s) => (
@@ -91,7 +85,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
             </ul>
           ) : (
             <p className="mt-5 text-[0.72rem] leading-relaxed text-ivory/45">
-              Linki do mediów społecznościowych ustawisz w panelu (Ustawienia).
+              {d.footer.socialEmpty}
             </p>
           )}
         </div>
@@ -103,10 +97,10 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
 
       <div className="border-t border-ivory/12">
         <div className="shell-wide flex flex-col items-center justify-between gap-3 py-6 text-[0.72rem] text-ivory/55 sm:flex-row">
-          <p>© {new Date().getFullYear()} {SITE.legalName}. Wszelkie prawa zastrzeżone.</p>
+          <p>© {new Date().getFullYear()} {SITE.legalName}. {d.footer.rights}</p>
           <div className="flex items-center gap-5">
-            <Link href="/polityka-prywatnosci" className="hover:text-ivory/80">Polityka prywatności</Link>
-            <Link href="/kontakt" className="hover:text-ivory/80">Kontakt</Link>
+            <LangLink href="/polityka-prywatnosci" className="hover:text-ivory/80">{d.footer.privacy}</LangLink>
+            <LangLink href="/kontakt" className="hover:text-ivory/80">{d.nav.contact}</LangLink>
           </div>
         </div>
       </div>

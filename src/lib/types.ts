@@ -29,6 +29,8 @@ export interface HorseVideo {
   category?: VideoCategory;
   publish: boolean;
   position: number;
+  /** Tłumaczenia EN/DE: { en: { pole: tekst }, de: {...} }. */
+  translations?: Record<string, Record<string, unknown>>;
 }
 
 export interface Pedigree {
@@ -71,6 +73,8 @@ export interface Horse {
   seo_title?: string;
   seo_description?: string;
   updated_at?: string;
+  /** Tłumaczenia EN/DE: { en: { pole: tekst }, de: {...} }. */
+  translations?: Record<string, Record<string, unknown>>;
 }
 
 export interface EventItem {
@@ -109,6 +113,8 @@ export interface Album {
   images: GalleryImage[];
   publish: PublishStatus;
   position: number;
+  /** Tłumaczenia EN/DE: { en: { pole: tekst }, de: {...} }. */
+  translations?: Record<string, Record<string, unknown>>;
 }
 
 export interface Offer {
@@ -123,6 +129,8 @@ export interface Offer {
   benefits?: string[];
   active: boolean;
   position: number;
+  /** Tłumaczenia EN/DE: { en: { pole: tekst }, de: {...} }. */
+  translations?: Record<string, Record<string, unknown>>;
 }
 
 export interface TimelineEntry {
@@ -132,6 +140,8 @@ export interface TimelineEntry {
   description: string;
   image?: HorseImage;
   position: number;
+  /** Tłumaczenia EN/DE: { en: { pole: tekst }, de: {...} }. */
+  translations?: Record<string, Record<string, unknown>>;
 }
 
 export interface HomeStat {
@@ -185,6 +195,9 @@ export interface HomeContent {
   featured_event_ids: string[];
   featured_album_ids: string[];
   sections: HomeSection[];
+  /** Tłumaczenia EN/DE pól strony głównej (klucze jak wyżej + stats jako etykiety). */
+  en?: Record<string, unknown>;
+  de?: Record<string, unknown>;
 }
 
 export interface AboutValue {
@@ -203,6 +216,9 @@ export interface AboutContent {
   intro_image_alt: string;
   values: AboutValue[];
   obiekty: AboutPhoto[];
+  /** Tłumaczenia EN/DE (intro_text, values, obiekty z alt). */
+  en?: Record<string, unknown>;
+  de?: Record<string, unknown>;
 }
 
 export type PageHeadersKey =
@@ -244,6 +260,9 @@ export interface SiteSettings {
   show_gallery: boolean;
   show_events: boolean;
   show_success: boolean;
+  /** Tłumaczenia EN/DE (footer_text, seo_*, hours_note). */
+  en?: Record<string, unknown>;
+  de?: Record<string, unknown>;
 }
 
 export interface ContactMessage {
@@ -301,6 +320,8 @@ export interface Stallion {
   featured: boolean;
   position: number;
   publish: PublishStatus;
+  /** Tłumaczenia EN/DE: { en: { pole: tekst }, de: {...} }. */
+  translations?: Record<string, Record<string, unknown>>;
 }
 
 export interface Legend {
@@ -320,4 +341,6 @@ export interface Legend {
   featured: boolean;
   position: number;
   publish: PublishStatus;
+  /** Tłumaczenia EN/DE: { en: { pole: tekst }, de: {...} }. */
+  translations?: Record<string, Record<string, unknown>>;
 }

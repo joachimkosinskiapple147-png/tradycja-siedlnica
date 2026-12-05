@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { LangLink } from '@/components/ui/LangLink';
 import Image from 'next/image';
 import type { Album, EventItem, Offer, TimelineEntry } from '@/lib/types';
 import { formatDatePl, isUpcoming } from '@/lib/utils';
@@ -6,7 +6,7 @@ import { formatDatePl, isUpcoming } from '@/lib/utils';
 export function EventCard({ event }: { event: EventItem }) {
   const upcoming = isUpcoming(event.date);
   return (
-    <Link href={`/wydarzenia/${event.slug}`} className="group block">
+    <LangLink href={`/wydarzenia/${event.slug}`} className="group block">
       <article className="shine card-app card-lift card-spectacular overflow-hidden">
         <div className="relative aspect-[3/2] overflow-hidden bg-beige-soft">
           <Image
@@ -32,13 +32,13 @@ export function EventCard({ event }: { event: EventItem }) {
           <p className="prose-lux mt-2 text-[0.95rem] text-charcoal/70">{event.excerpt}</p>
         </div>
       </article>
-    </Link>
+    </LangLink>
   );
 }
 
 export function OfferCard({ offer }: { offer: Offer }) {
   return (
-    <Link href={`/oferta/${offer.slug}`} className="group block">
+    <LangLink href={`/oferta/${offer.slug}`} className="group block">
     <article className="card-app card-lift card-spectacular flex h-full flex-col overflow-hidden">
       <div className="relative aspect-[16/10] overflow-hidden">
         <Image
@@ -60,13 +60,13 @@ export function OfferCard({ offer }: { offer: Offer }) {
         </div>
       </div>
     </article>
-    </Link>
+    </LangLink>
   );
 }
 
 export function GalleryAlbumCard({ album }: { album: Album }) {
   return (
-    <Link href={`/galeria/${album.slug}`} className="group block">
+    <LangLink href={`/galeria/${album.slug}`} className="group block">
       <article>
         <div className="shine relative aspect-[4/3] overflow-hidden rounded-[20px] bg-beige-soft">
           <Image
@@ -85,7 +85,7 @@ export function GalleryAlbumCard({ album }: { album: Album }) {
           </p>
         </div>
       </article>
-    </Link>
+    </LangLink>
   );
 }
 

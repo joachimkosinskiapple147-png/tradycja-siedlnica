@@ -7,6 +7,7 @@ import Link from 'next/link';
 import type { Stallion } from '@/lib/types';
 import { saveStallion } from '@/actions/team';
 import { SubmitButton } from '@/components/site/FormBits';
+import TranslationsEditor, { type TrState, trFromRow } from '@/components/admin/TranslationsEditor';
 import SingleImageField from '@/components/admin/SingleImageField';
 import AchievementsEditor from '@/components/admin/AchievementsEditor';
 import ImageUploader, { type ImageRow } from '@/components/admin/ImageUploader';
@@ -45,6 +46,7 @@ export default function StallionForm({ stallion }: { stallion?: Stallion }) {
     if (state.ok && state.id) router.push(`/admin/stanowka/${state.id}?zapisano=1`);
   }, [state, router]);
   const [image, setImage] = useState({ url: stallion?.image.url ?? '', alt: stallion?.image.alt ?? '' });
+  const [tr, setTr] = useState<TrState>(() => trFromRow(stallion?.translations));
   const [gallery, setGallery] = useState<ImageRow[]>(
     stallion?.gallery.map((g) => ({ url: g.url, alt: g.alt ?? '', caption: g.caption ?? '' })) ?? []
   );
@@ -78,6 +80,8 @@ export default function StallionForm({ stallion }: { stallion?: Stallion }) {
           <input type="hidden" name="video_publish" value={v.publish ? 'true' : 'false'} />
         </span>
       ))}
+
+      <input type="hidden" name="translations_json" value={JSON.stringify(tr)} />
 
       {state.message && (
         <p className={`border px-4 py-3 text-sm ${state.ok ? 'border-forest/40 bg-forest/5 text-forest' : 'border-red-300 bg-red-50 text-red-700'}`}>
@@ -237,7 +241,9 @@ export default function StallionForm({ stallion }: { stallion?: Stallion }) {
                   </div>
                   {v.youtube_id && (
                     <div className="mt-4 max-w-sm">
-                      <VideoEmbed video={{ id: v.youtube_id, youtube_id: v.youtube_id, title: v.title || 'Podgląd', publish: true, position: i }} />
+                      <VideoEmbed video={{ id: v.youtube_id, youtube_id: v.youtube_id, title: v.title || 'Podgląd', publish: true, position: i }}
+                        lang="pl"
+                      />
                     </div>
                   )}
                 </div>
@@ -271,6 +277,24 @@ export default function StallionForm({ stallion }: { stallion?: Stallion }) {
                 <input name="position" type="number" defaultValue={stallion?.position ?? 0} className={inputCls} />
               </L>
             </Section>
+
+<Section title="Tłumaczenia EN / DE">
+            <p className="text-[0.8rem] text-charcoal/60">Które pola przetłumaczyć — resztę strona pokaże po polsku.</p>
+            <TranslationsEditor
+              value={tr}
+              onChange={setTr}
+              fields={[
+                { key: 'breed', label: 'Rasa' },
+                { key: 'color', label: 'Maść' },
+                { key: 'description', label: 'Opis', multiline: true },
+                { key: 'achievements', label: 'Osiągnięcia', multiline: true },
+                { key: 'covering_price', label: 'Cena krycia' },
+                { key: 'semen', label: 'Nasienie' },
+                { key: 'season', label: 'Sezon' },
+                { key: 'station', label: 'Stanowisko' },
+              ]}
+            />
+          </Section>
 
             <div className="flex flex-col gap-3">
               <SubmitButton label={stallion ? 'Zapisz zmiany' : 'Dodaj ogiera'} />

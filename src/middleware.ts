@@ -5,6 +5,23 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from '@/lib/sup
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // Prefiks językowy /en | /de — przepisujemy na ścieżkę bez prefiksu
+  // i niesiemy język w nagłówku x-lang (PL bez prefiksu, bez zmian URL-i).
+  const localeMatch = pathname.match(/^\/(en|de)(\/|$)/);
+  if (localeMatch) {
+    const lang = localeMatch[1];
+    const rest = pathname.slice(3) || '/';
+    const url = request.nextUrl.clone();
+    url.pathname = rest;
+    // Panel admina zawsze po polsku i bez prefiksu.
+    if (rest.startsWith('/admin')) return NextResponse.redirect(url);
+    const headers = new Headers(request.headers);
+    headers.set('x-lang', lang);
+    return NextResponse.rewrite(url, { request: { headers } });
+  }
+
   // Bez konfiguracji Supabase panel działa w trybie „tylko podgląd/konfiguracja”
   // — nie przekierowujemy, aby strona z instrukcją była dostępna.
   if (!isSupabaseConfigured) return NextResponse.next();
@@ -28,7 +45,6 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
   const isLogin = pathname === '/admin/login';
 
   if (pathname.startsWith('/admin') && !isLogin && !user) {

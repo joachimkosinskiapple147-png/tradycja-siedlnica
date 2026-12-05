@@ -108,6 +108,35 @@ export default function SiteSettingsForm({ settings }: { settings: SiteSettings 
         <L label="Tekst w stopce"><textarea name="footer_text" rows={3} defaultValue={settings.footer_text} className={inputCls} /></L>
       </Section>
 
+      <Section title="Tłumaczenia EN / DE (stopka i SEO)">
+        <p className="text-[0.8rem] text-charcoal/60">Puste pole = strona pokaże polski tekst.</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          {(['en', 'de'] as const).map((lang) => {
+            const cur = (settings[lang] ?? {}) as Record<string, unknown>;
+            return (
+              <div key={lang} className="space-y-3 border border-navy/10 bg-white/60 p-3">
+                <div className="text-[0.72rem] font-bold uppercase tracking-wide2 text-navy">{lang === 'en' ? 'English' : 'Deutsch'}</div>
+                {[
+                  { k: 'footer_text', l: 'Tekst w stopce', m: true },
+                  { k: 'seo_title', l: 'Tytuł SEO' },
+                  { k: 'seo_description', l: 'Opis SEO', m: true },
+                  { k: 'hours_note', l: 'Notatka pod godzinami' },
+                ].map((f) => (
+                  <label key={f.k} className="block space-y-1">
+                    <span className="block text-[0.7rem] uppercase tracking-wide2 text-charcoal/60">{f.l}</span>
+                    {f.m ? (
+                      <textarea name={`settings_${lang}_${f.k}`} rows={2} defaultValue={(cur[f.k] as string) ?? ''} className={inputCls} />
+                    ) : (
+                      <input name={`settings_${lang}_${f.k}`} defaultValue={(cur[f.k] as string) ?? ''} className={inputCls} />
+                    )}
+                  </label>
+                ))}
+              </div>
+            );
+          })}
+        </div>
+      </Section>
+
       <SubmitButton label="Zapisz ustawienia" />
     </form>
   );

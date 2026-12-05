@@ -1,22 +1,25 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import { LangLink } from '@/components/ui/LangLink';
 import { getAboutContent, getTimeline, getFeaturedRiders, getFeaturedHorses, getPageHeaders } from '@/lib/data/queries';
+import { getLang } from '@/lib/i18n';
+import { t } from '@/lib/dict';
 import { buildMetadata } from '@/lib/seo';
 import { PageHero, SectionHeader, Ornament } from '@/components/ui/Primitives';
 import { Timeline } from '@/components/site/Cards';
 import HorseCard from '@/components/site/HorseCard';
 import Reveal from '@/components/ui/Reveal';
 
-export const metadata = buildMetadata({
-  title: 'Nasza stajnia',
-  description:
-    'Historia stajni Tradycja Siedlnica od 1989 roku, filozofia hodowli, trening i codzienne życie stajni.',
-  path: '/nasza-stajnia',
-});
+export async function generateMetadata() {
+  const lang = getLang();
+  const d = t(lang);
+  return buildMetadata({ title: d.pages.stable.metaTitle, description: d.pages.stable.metaDesc, path: '/nasza-stajnia', lang });
+}
 
 export const dynamic = 'force-dynamic';
 
 export default async function StablePage() {
+  const lang = getLang();
+  const d = t(lang);
   const [timeline, about, riders, horses, headers] = await Promise.all([getTimeline(), getAboutContent(), getFeaturedRiders(4), getFeaturedHorses(3), getPageHeaders()]);
   const aboutParagraphs = about.intro_text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const values = about.values;
@@ -24,12 +27,12 @@ export default async function StablePage() {
   return (
     <>
       <PageHero
-        eyebrow={`Od 1989 roku`}
-        title="Nasza stajnia"
-        intro="Rodzinna hodowla koni sportowych budowana konsekwentnie od ponad trzech dekad."
+        eyebrow={d.pages.stable.heroEyebrow}
+        title={d.pages.stable.metaTitle}
+        intro={d.pages.stable.heroIntro}
         image={headers.nasza_stajnia.image_url}
         imageAlt={headers.nasza_stajnia.image_alt}
-        crumbs={[{ name: 'Nasza stajnia', path: '/nasza-stajnia' }]}
+        crumbs={[{ name: d.pages.stable.metaTitle, path: '/nasza-stajnia' }]}
       />
 
       {/* Wstęp */}
@@ -37,7 +40,7 @@ export default async function StablePage() {
         <div className="shell-wide grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <Reveal>
             <div>
-              <SectionHeader eyebrow="Kim jesteśmy" title="Hodowla z charakterem i historią" />
+              <SectionHeader eyebrow={d.pages.stable.whoEyebrow} title={d.pages.stable.whoTitle} />
               <div className="prose-lux mt-6 space-y-4">
                 {aboutParagraphs.map((p, i) => <p key={i}>{p}</p>)}
               </div>
@@ -56,7 +59,7 @@ export default async function StablePage() {
       <section className="bg-forest py-section text-ivory">
         <div className="shell">
           <Reveal>
-            <SectionHeader eyebrow="Filozofia" title="Jak pracujemy z końmi" tone="light" align="center" />
+            <SectionHeader eyebrow={d.pages.stable.philosophyEyebrow} title={d.pages.stable.philosophyTitle} tone="light" align="center" />
           </Reveal>
           <div className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2">
             {values.map((v, i) => (
@@ -75,13 +78,13 @@ export default async function StablePage() {
       {(horses.length > 0) && (
       <section className="bg-cream py-section">
         <div className="shell">
-          <Reveal><SectionHeader eyebrow="Stajnia sportowa" title="Sport w Tradycji" intro="Ludzie i konie, którzy reprezentują naszą stajnię na parkurach i ujeżdżalniach." /></Reveal>
+          <Reveal><SectionHeader eyebrow={d.pages.stable.sportEyebrow} title={d.pages.stable.sportTitle} intro={d.pages.stable.sportIntro} /></Reveal>
           {/* Ukryte 12.2026: {riders.length} jeźdźców nie pokazujemy. Aby przywrócić, odkomentuj blok poniżej.
           {riders.length > 0 && (
             <>
               <div className="mt-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
                 <h3 className="font-display text-2xl text-navy">Top jeźdźcy</h3>
-                <Link href="/jezdcy" className="btn-ghost self-start !py-2.5 md:self-auto">Wszyscy jeźdźcy</Link>
+                <LangLink href="/jezdcy" className="btn-ghost self-start !py-2.5 md:self-auto">Wszyscy jeźdźcy</LangLink>
               </div>
               <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
                 {riders.map((r, i) => (<Reveal key={r.id} delay={(i % 4) * 70}><RiderCard rider={r} /></Reveal>))}
@@ -93,8 +96,8 @@ export default async function StablePage() {
           {horses.length > 0 && (
             <>
               <div className="mt-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-                <h3 className="font-display text-2xl text-navy">Nasze konie</h3>
-                <Link href="/konie" className="btn-ghost self-start !py-2.5 md:self-auto">Wszystkie konie</Link>
+                <h3 className="font-display text-2xl text-navy">{d.pages.stable.ourHorses}</h3>
+                <LangLink href="/konie" className="btn-ghost self-start !py-2.5 md:self-auto">{d.pages.stable.allHorsesBtn}</LangLink>
               </div>
               <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
                 {horses.map((h, i) => (<Reveal key={h.id} delay={(i % 3) * 70}><HorseCard horse={h} priority={i === 0} /></Reveal>))}
@@ -108,7 +111,7 @@ export default async function StablePage() {
       {/* Obiekty — pasek zdjęć */}
       <section className="bg-ivory py-section">
         <div className="shell">
-          <Reveal><SectionHeader eyebrow="Obiekty i otoczenie" title="Miejsce, w którym żyją nasze konie" /></Reveal>
+          <Reveal><SectionHeader eyebrow={d.pages.stable.objectsEyebrow} title={d.pages.stable.objectsTitle} /></Reveal>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {about.obiekty.map((im, i) => (
               <Reveal key={`${im.url}-${i}`} delay={(i % 3) * 80}>
@@ -124,7 +127,7 @@ export default async function StablePage() {
       {/* Oś czasu */}
       <section className="bg-cream py-section">
         <div className="shell">
-          <Reveal><SectionHeader eyebrow="Historia" title="Nasza droga od 1989 roku" /></Reveal>
+          <Reveal><SectionHeader eyebrow={d.pages.stable.historyEyebrow} title={d.pages.stable.historyTitle} /></Reveal>
           <div className="mt-14">
             <Timeline entries={timeline} />
           </div>
@@ -135,10 +138,10 @@ export default async function StablePage() {
       <section className="bg-navy py-section text-ivory">
         <div className="shell text-center">
           <Reveal>
-            <h2 className="mx-auto max-w-2xl text-display-md font-light">Odwiedź nas i poznaj nasze konie</h2>
+            <h2 className="mx-auto max-w-2xl text-display-md font-light">{d.pages.stable.ctaTitle}</h2>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link href="/konie" className="btn-brass">Zobacz konie na sprzedaż</Link>
-              <Link href="/kontakt" className="btn-ghost-light">Umów wizytę</Link>
+              <LangLink href="/konie" className="btn-brass">{d.pages.stable.ctaHorses}</LangLink>
+              <LangLink href="/kontakt" className="btn-ghost-light">{d.pages.stable.ctaVisit}</LangLink>
             </div>
           </Reveal>
         </div>

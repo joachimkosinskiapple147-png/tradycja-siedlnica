@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import type { HorseVideo } from '@/lib/types';
-import { VIDEO_CATEGORY_LABEL } from '@/lib/constants';
+import type { Lang } from '@/lib/lang';
+import { t } from '@/lib/dict';
 
-export default function VideoEmbed({ video }: { video: HorseVideo }) {
+export default function VideoEmbed({ video, lang }: { video: HorseVideo; lang: Lang }) {
+  const d = t(lang);
   const [active, setActive] = useState(false);
   const thumb = `https://i.ytimg.com/vi/${video.youtube_id}/hqdefault.jpg`;
 
@@ -24,7 +26,7 @@ export default function VideoEmbed({ video }: { video: HorseVideo }) {
           <button
             type="button"
             onClick={() => setActive(true)}
-            aria-label={`Odtwórz film: ${video.title || 'film'}`}
+            aria-label={`${d.video.play}: ${video.title || d.video.film}`}
             className="absolute inset-0 h-full w-full"
           >
             <Image
@@ -42,7 +44,7 @@ export default function VideoEmbed({ video }: { video: HorseVideo }) {
             </span>
             {video.category && (
               <span className="absolute left-3 top-3 status-pill border-ivory/40 bg-navy/60 text-ivory">
-                {VIDEO_CATEGORY_LABEL[video.category] ?? video.category}
+                {video.category ? d.videoCat[video.category as keyof typeof d.videoCat] ?? video.category : null}
               </span>
             )}
           </button>

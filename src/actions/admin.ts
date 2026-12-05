@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { uniqueSlug } from '@/lib/slug';
 import { dbErr, dbHint } from '@/lib/dbError';
 import { extractYouTubeId } from '@/lib/youtube';
+import { isMissingColumnErr, parseTranslationsJson } from '@/lib/action-helpers';
 
 async function requireUser() {
   const supabase = createClient();
@@ -49,6 +50,7 @@ export async function saveHorse(_prev: ActionResult, fd: FormData): Promise<Acti
   if (name.length < 2) return { ok: false, message: 'Podaj imię konia.' };
 
   const slug = await uniqueSlug(supabase, 'horses', name, id);
+  const translations = parseTranslationsJson(fd);
 
   const horseRow = {
     name,
@@ -79,14 +81,27 @@ export async function saveHorse(_prev: ActionResult, fd: FormData): Promise<Acti
   let horseId = id;
   let pedImageDropped = false;
   let pedMarker: { url: string; alt: string } | null = null;
-  try {
+  let translationsDropped = false;
+
+  async function persistHorse(row: Record<string, unknown>): Promise<string | null> {
     if (id) {
-      const { error } = await supabase.from('horses').update(horseRow).eq('id', id);
+      const { error } = await supabase.from('horses').update(row).eq('id', id);
       if (error) throw error;
-    } else {
-      const { data, error } = await supabase.from('horses').insert(horseRow).select('id').single();
-      if (error) throw error;
-      horseId = data.id;
+      return id;
+    }
+    const { data, error } = await supabase.from('horses').insert(row).select('id').single();
+    if (error) throw error;
+    return (data as { id: string }).id;
+  }
+
+  try {
+    try {
+      horseId = await persistHorse(Object.keys(translations).length ? { ...horseRow, translations } : horseRow);
+    } catch (e) {
+      // Stara baza bez kolumny translations (przed migracją 0005) — zapis bez tłumaczeń.
+      if (!isMissingColumnErr(e)) throw e;
+      translationsDropped = Object.keys(translations).length > 0;
+      horseId = await persistHorse(horseRow);
     }
 
     // Rodowód (upsert 1:1) — razem ze zdjęciem tablicy rodowodowej.
@@ -158,19 +173,43 @@ export async function saveHorse(_prev: ActionResult, fd: FormData): Promise<Acti
     const vdescs = fd.getAll('video_description').map(String);
     const vcats = fd.getAll('video_category').map(String);
     const vpubs = fd.getAll('video_publish').map(String);
+    const vtrs = fd.getAll('video_translations').map(String);
     await supabase.from('horse_videos').delete().eq('horse_id', horseId);
     if (vids.length) {
-      const vidRows = vids.map((raw, i) => ({
-        horse_id: horseId,
-        youtube_id: extractYouTubeId(raw) ?? raw,
-        title: vtitles[i]?.trim() || null,
-        description: vdescs[i]?.trim() || null,
-        category: vcats[i]?.trim() || null,
-        publish: vpubs[i] !== 'false',
-        position: i,
-      }));
-      const { error } = await supabase.from('horse_videos').insert(vidRows);
-      if (error) throw error;
+      const vidRows = vids.map((raw, i) => {
+        let vtr: Record<string, unknown> | undefined;
+        try {
+          const parsed = JSON.parse(vtrs[i] ?? '{}') as unknown;
+          if (parsed && typeof parsed === 'object' && Object.keys(parsed).length) vtr = parsed as Record<string, unknown>;
+        } catch {
+          /* brak tłumaczeń filmu */
+        }
+        const row: Record<string, unknown> = {
+          horse_id: horseId,
+          youtube_id: extractYouTubeId(raw) ?? raw,
+          title: vtitles[i]?.trim() || null,
+          description: vdescs[i]?.trim() || null,
+          category: vcats[i]?.trim() || null,
+          publish: vpubs[i] !== 'false',
+          position: i,
+        };
+        if (vtr) row.translations = vtr;
+        return row;
+      });
+      try {
+        const { error } = await supabase.from('horse_videos').insert(vidRows);
+        if (error) throw error;
+      } catch (e) {
+        // Stara baza bez kolumny translations — zapis filmów bez tłumaczeń.
+        if (!isMissingColumnErr(e)) throw e;
+        const stripped = vidRows.map((r) => {
+          const { translations, ...rest } = r as Record<string, unknown> & { translations?: unknown };
+          void translations;
+          return rest;
+        });
+        const { error } = await supabase.from('horse_videos').insert(stripped);
+        if (error) throw error;
+      }
     }
   } catch (e) {
     console.error('[saveHorse]', e);
@@ -184,6 +223,14 @@ export async function saveHorse(_prev: ActionResult, fd: FormData): Promise<Acti
   // Bez redirect(): akcja jest wołana przez useFormState, a redirect() w tym
   // trybie na Cloudflare kończył się stroną 404 („Zabłądziłeś w polu") mimo
   // poprawnego zapisu. Klient sam przechodzi do edycji po `id` (patrz HorseForm).
+  if (translationsDropped) {
+    return {
+      ok: true,
+      message: '⚠ Uwaga: koń zapisany, ale TŁUMACZEŃ się nie dało zapisać — baza nie ma jeszcze kolumny translations (uruchom supabase/_RUN_THIS_IN_SQL_EDITOR.sql w Supabase → SQL Editor).',
+      id: horseId ?? undefined,
+      slug,
+    };
+  }
   if (pedImageDropped) {
     return {
       ok: true,

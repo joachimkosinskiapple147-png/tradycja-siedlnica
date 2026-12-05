@@ -72,7 +72,8 @@ create table if not exists public.horses (
   seo_title      text,
   seo_description text,
   created_at     timestamptz not null default now(),
-  updated_at     timestamptz not null default now()
+  updated_at     timestamptz not null default now(),
+  translations jsonb not null default '{}'
 );
 create index if not exists horses_publish_idx  on public.horses (publish);
 create index if not exists horses_status_idx   on public.horses (status);
@@ -104,7 +105,8 @@ create table if not exists public.horse_videos (
               check (category is null or category in
                 ('przejazd','trening','skoki','ujezdzenie','zawody','prezentacja','inne')),
   publish     boolean not null default true,
-  position    integer not null default 0
+  position    integer not null default 0,
+  translations jsonb not null default '{}'
 );
 create index if not exists horse_videos_horse_idx on public.horse_videos (horse_id, position);
 
@@ -175,7 +177,8 @@ create table if not exists public.albums (
           check (publish in ('szkic','opublikowany','ukryty')),
   position integer not null default 0,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  translations jsonb not null default '{}'
 );
 drop trigger if exists albums_updated_at on public.albums;
 create trigger albums_updated_at before update on public.albums
@@ -203,7 +206,8 @@ create table if not exists public.offers (
   active boolean not null default true,
   position integer not null default 0,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  translations jsonb not null default '{}'
 );
 drop trigger if exists offers_updated_at on public.offers;
 create trigger offers_updated_at before update on public.offers
@@ -218,7 +222,8 @@ create table if not exists public.timeline_entries (
   title text not null,
   description text,
   image_url text, image_alt text,
-  position integer not null default 0
+  position integer not null default 0,
+  translations jsonb not null default '{}'
 );
 
 -- ============================================================================

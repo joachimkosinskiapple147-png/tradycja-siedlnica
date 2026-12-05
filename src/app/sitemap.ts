@@ -39,5 +39,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const legendRoutes = legends.map((l) => ({ url: `${SITE.url}/legendy/${l.slug}`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 }));
   const offerRoutes: MetadataRoute.Sitemap = [];
   void offers; void riders; void albums;
-  return [...staticRoutes, ...horseRoutes, ...riderRoutes, ...stallionRoutes, ...legendRoutes, ...offerRoutes, ...albumRoutes];
+  const allRoutes = [...staticRoutes, ...horseRoutes, ...riderRoutes, ...stallionRoutes, ...legendRoutes, ...offerRoutes, ...albumRoutes];
+  // Wersje językowe pod prefiksami /en i /de (kanonicznie wskazuje hreflang w metadanych).
+  const localized: MetadataRoute.Sitemap = [];
+  for (const prefix of ['/en', '/de']) {
+    for (const r of allRoutes) {
+      try {
+        const u = new URL(r.url);
+        localized.push({ ...r, url: `${SITE.url}${prefix}${u.pathname === '/' ? '' : u.pathname}` });
+      } catch {
+        /* pomijamy nieprawidłowe URL-e */
+      }
+    }
+  }
+  return [...allRoutes, ...localized];
 }

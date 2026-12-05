@@ -6,6 +6,17 @@ import type { Album, HomeContent, HomeSection, Horse } from '@/lib/types';
 import { saveHomeContent } from '@/actions/content';
 import { SubmitButton } from '@/components/site/FormBits';
 import SingleImageField from '@/components/admin/SingleImageField';
+import TranslationsEditor from '@/components/admin/TranslationsEditor';
+
+const trInit = (v: unknown): Record<string, string | string[]> => {
+  if (!v || typeof v !== 'object') return {};
+  const out: Record<string, string | string[]> = {};
+  for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+    if (typeof val === 'string') out[k] = val;
+    else if (Array.isArray(val)) out[k] = (val as unknown[]).filter((x) => typeof x === 'string') as string[];
+  }
+  return out;
+};
 
 const inputCls =
   'w-full border border-navy/20 bg-white px-3 py-2.5 text-sm text-navy outline-none focus:border-brass';
@@ -63,6 +74,8 @@ export default function HomeContentForm({
   const [sections, setSections] = useState<HomeSection[]>(content.sections.filter((s) => s.key !== 'events'));
   const [featuredHorses, setFeaturedHorses] = useState<string[]>(content.featured_horse_ids);
   const [featuredAlbums, setFeaturedAlbums] = useState<string[]>(content.featured_album_ids);
+  const [trEn, setTrEn] = useState(() => trInit(content.en));
+  const [trDe, setTrDe] = useState(() => trInit(content.de));
 
   const moveSection = (i: number, dir: number) => {
     const next = [...sections];
@@ -87,6 +100,8 @@ export default function HomeContentForm({
       <input type="hidden" name="lake_image_alt" value={lakeImage.alt} />
       <input type="hidden" name="cta_bg_image_url" value={ctaBgImage.url} />
       <input type="hidden" name="cta_bg_image_alt" value={ctaBgImage.alt} />
+      <input type="hidden" name="home_en_json" value={JSON.stringify(trEn)} />
+      <input type="hidden" name="home_de_json" value={JSON.stringify(trDe)} />
       {stats.map((s, i) => (
         <span key={i}>
           <input type="hidden" name="stat_number" value={s.number} />
@@ -203,6 +218,35 @@ export default function HomeContentForm({
         />
       </Section>
 
+      <Section title="Tłumaczenia EN / DE (strona główna)">
+        <p className="text-[0.8rem] text-charcoal/60">Puste pole = strona pokaże polski tekst. Etykiety statystyk: po jednej w linii, w tej samej kolejności co wyżej.</p>
+        <TranslationsEditor
+          value={{ en: trEn, de: trDe }}
+          onChange={(v) => {
+            setTrEn(v.en as Record<string, string | string[]>);
+            setTrDe(v.de as Record<string, string | string[]>);
+          }}
+          fields={[
+            { key: 'hero_eyebrow', label: 'Nadtytuł hero' },
+            { key: 'hero_heading', label: 'Nagłówek hero' },
+            { key: 'hero_description', label: 'Opis hero', multiline: true },
+            { key: 'hero_button1_label', label: 'Przycisk 1' },
+            { key: 'hero_button2_label', label: 'Przycisk 2' },
+            { key: 'intro_eyebrow', label: 'Nadtytuł wstępu' },
+            { key: 'intro_text', label: 'Tekst wstępu', multiline: true },
+            { key: 'about_eyebrow', label: 'Nadtytuł „o stajni”' },
+            { key: 'about_heading', label: 'Nagłówek „o stajni”' },
+            { key: 'about_text', label: 'Tekst „o stajni”', multiline: true },
+            { key: 'cta_heading', label: 'Nagłówek kontaktu' },
+            { key: 'hero_image_alt', label: 'Alt zdjęcia hero' },
+            { key: 'about_image_alt', label: 'Alt zdjęcia „o stajni”' },
+            { key: 'lake_image_alt', label: 'Alt baneru jezioro' },
+            { key: 'cta_bg_image_alt', label: 'Alt tła kontaktu' },
+            { key: 'stats', label: 'Etykiety statystyk (po jednej w linii)', list: true },
+          ]}
+        />
+      </Section>
+
       <Section title="Kontakt (CTA)">
         <L label="Nagłówek sekcji kontaktowej"><input name="cta_heading" defaultValue={content.cta_heading} className={inputCls} /></L>
         <SingleImageField
@@ -213,6 +257,64 @@ export default function HomeContentForm({
           onAltChange={(alt) => setCtaBgImage((h) => ({ ...h, alt }))}
           folder="strona-glowna/tlo-kontakt"
         />
+      </Section>
+
+      <Section title="Tłumaczenia EN / DE (strona główna)">
+        <p className="text-[0.8rem] text-charcoal/60">Puste pole = strona pokaże polski tekst. Etykiety statystyk: po jednej w linii, w tej samej kolejności co wyżej.</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          {(['en', 'de'] as const).map((lang) => (
+            <div key={lang} className="space-y-3 border border-navy/10 bg-white/60 p-3">
+              <div className="text-[0.72rem] font-bold uppercase tracking-wide2 text-navy">{lang === 'en' ? 'English' : 'Deutsch'}</div>
+              {[
+                { k: 'hero_eyebrow', l: 'Nadtytuł hero' },
+                { k: 'hero_heading', l: 'Nagłówek hero' },
+                { k: 'hero_button1_label', l: 'Przycisk 1' },
+                { k: 'hero_button2_label', l: 'Przycisk 2' },
+                { k: 'intro_eyebrow', l: 'Nadtytuł wstępu' },
+                { k: 'about_eyebrow', l: 'Nadtytuł „o stajni”' },
+                { k: 'about_heading', l: 'Nagłówek „o stajni”' },
+                { k: 'cta_heading', l: 'Nagłówek kontaktu' },
+                { k: 'hero_image_alt', l: 'Alt zdjęcia hero' },
+                { k: 'about_image_alt', l: 'Alt zdjęcia „o stajni”' },
+                { k: 'lake_image_alt', l: 'Alt baneru jezioro' },
+                { k: 'cta_bg_image_alt', l: 'Alt tła kontaktu' },
+              ].map((f) => (
+                <label key={f.k} className="block space-y-1">
+                  <span className="block text-[0.7rem] uppercase tracking-wide2 text-charcoal/60">{f.l}</span>
+                  <input
+                    value={(lang === 'en' ? trEn[f.k] : trDe[f.k]) as string ?? ''}
+                    onChange={(e) => (lang === 'en' ? setTrEn((s) => ({ ...s, [f.k]: e.target.value })) : setTrDe((s) => ({ ...s, [f.k]: e.target.value })))}
+                    className={inputCls}
+                  />
+                </label>
+              ))}
+              {[
+                { k: 'hero_description', l: 'Opis hero' },
+                { k: 'intro_text', l: 'Tekst wstępu' },
+                { k: 'about_text', l: 'Tekst „o stajni”' },
+              ].map((f) => (
+                <label key={f.k} className="block space-y-1">
+                  <span className="block text-[0.7rem] uppercase tracking-wide2 text-charcoal/60">{f.l}</span>
+                  <textarea
+                    value={(lang === 'en' ? trEn[f.k] : trDe[f.k]) as string ?? ''}
+                    onChange={(e) => (lang === 'en' ? setTrEn((s) => ({ ...s, [f.k]: e.target.value })) : setTrDe((s) => ({ ...s, [f.k]: e.target.value })))}
+                    rows={3}
+                    className={inputCls}
+                  />
+                </label>
+              ))}
+              <label className="block space-y-1">
+                <span className="block text-[0.7rem] uppercase tracking-wide2 text-charcoal/60">Etykiety statystyk (po jednej w linii)</span>
+                <textarea
+                  value={((lang === 'en' ? trEn.stats : trDe.stats) as string[] | undefined)?.join('\n') ?? ''}
+                  onChange={(e) => (lang === 'en' ? setTrEn((s) => ({ ...s, stats: e.target.value.split('\n') })) : setTrDe((s) => ({ ...s, stats: e.target.value.split('\n') })))}
+                  rows={4}
+                  className={inputCls}
+                />
+              </label>
+            </div>
+          ))}
+        </div>
       </Section>
 
       <Section title="Kolejność i widoczność sekcji">

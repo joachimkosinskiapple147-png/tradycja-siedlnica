@@ -24,6 +24,55 @@ import {
   mergeSiteSettings,
 } from './defaults';
 import { isUpcoming } from '@/lib/utils';
+import { getLang } from '@/lib/i18n';
+import type { Lang } from '@/lib/lang';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/** Nakłada tłumaczenie EN/DE z obiektu { en: {...}, de: {...} } na wybrane klucze. */
+function overlayLang<T extends Record<string, any>>(base: T, raw: any, keys: string[]): T {
+  let lang: Lang = 'pl';
+  try {
+    lang = getLang();
+  } catch {
+    return base;
+  }
+  if (lang === 'pl' || !raw || typeof raw !== 'object') return base;
+  const o = raw[lang];
+  if (!o || typeof o !== 'object') return base;
+  const out: Record<string, any> = { ...base };
+  for (const k of keys) {
+    const v = (o as Record<string, unknown>)[k];
+    if (typeof v === 'string' && v.trim()) out[k] = v;
+    else if (Array.isArray(v) && v.length > 0) out[k] = v;
+  }
+  return out as T;
+}
+
+const HOME_TR_KEYS = ['hero_eyebrow', 'hero_heading', 'hero_description', 'hero_button1_label', 'hero_button2_label', 'intro_eyebrow', 'intro_text', 'about_eyebrow', 'about_heading', 'about_text', 'cta_heading'];
+const ABOUT_TR_KEYS = ['intro_text'];
+const SETTINGS_TR_KEYS = ['footer_text', 'seo_title', 'seo_description', 'hours_note'];
+
+/** Nakłada tłumaczenie EN/DE z kolumny translations na pola obiektu. Puste = fallback PL. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function tr<T extends Record<string, any>>(row: any, obj: T, fields: (keyof T & string)[]): T {
+  let lang: Lang = 'pl';
+  try {
+    lang = getLang();
+  } catch {
+    return obj;
+  }
+  if (lang === 'pl') return obj;
+  const d = row?.translations?.[lang] as Record<string, unknown> | undefined;
+  if (!d) return obj;
+  const out: Record<string, any> = { ...obj };
+  for (const f of fields) {
+    const v = d[f];
+    if (typeof v === 'string' && v.trim()) out[f] = v;
+    else if (Array.isArray(v) && v.length > 0) out[f] = v;
+  }
+  return out as T;
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Warstwa dostępu do danych.
@@ -68,22 +117,24 @@ function mapHorseRow(row: any): Horse {
     .sort((a: any, b: any) => a.position - b.position);
 
   const videos = (row.horse_videos ?? [])
-    .map((v: any) => ({
-      id: v.id,
-      youtube_id: v.youtube_id,
-      title: v.title ?? '',
-      description: v.description ?? undefined,
-      category: v.category ?? undefined,
-      publish: v.publish ?? true,
-      position: v.position ?? 0,
-    }))
+    .map((v: any) =>
+      tr(v, {
+        id: v.id,
+        youtube_id: v.youtube_id,
+        title: v.title ?? '',
+        description: v.description ?? undefined,
+        category: v.category ?? undefined,
+        publish: v.publish ?? true,
+        position: v.position ?? 0,
+      }, ['title', 'description'])
+    )
     .sort((a: any, b: any) => a.position - b.position);
 
   const ped = Array.isArray(row.horse_pedigree)
     ? row.horse_pedigree[0]
     : row.horse_pedigree;
 
-  return {
+  return tr(row, {
     id: row.id,
     slug: row.slug,
     name: row.name,
@@ -125,7 +176,8 @@ function mapHorseRow(row: any): Horse {
     seo_title: row.seo_title ?? undefined,
     seo_description: row.seo_description ?? undefined,
     updated_at: row.updated_at ?? undefined,
-  };
+    translations: row.translations ?? undefined,
+  }, ['breed', 'color', 'origin', 'discipline', 'training_level', 'temperament', 'training_state', 'achievements', 'description', 'price', 'seo_title', 'seo_description']);
 }
 
 function applyHorseFilters(list: Horse[], f: HorseFilters): Horse[] {
@@ -352,7 +404,7 @@ function mapAlbumRow(row: any): Album {
   const cover = row.cover_url
     ? { id: `${row.id}-cover`, url: row.cover_url, alt: row.cover_alt ?? row.title, position: 0 }
     : images[0] ?? { id: `${row.id}-cover`, url: '/images/full/hero.webp', alt: row.title, position: 0 };
-  return {
+  return tr(row, {
     id: row.id,
     slug: row.slug,
     title: row.title,
@@ -362,7 +414,8 @@ function mapAlbumRow(row: any): Album {
     images,
     publish: row.publish,
     position: row.position ?? 0,
-  };
+    translations: row.translations ?? undefined,
+  }, ['title', 'description']);
 }
 
 export async function getAlbums(opts: { includeUnpublished?: boolean } = {}): Promise<Album[]> {
@@ -404,7 +457,7 @@ export async function getAlbumById(id: string): Promise<Album | null> {
 //  OFERTA
 // ============================================================================
 function mapOfferRow(row: any): Offer {
-  return {
+  return tr(row, {
     id: row.id,
     slug: row.slug,
     title: row.title,
@@ -417,7 +470,8 @@ function mapOfferRow(row: any): Offer {
     benefits: row.benefits ?? undefined,
     active: row.active,
     position: row.position ?? 0,
-  };
+    translations: row.translations ?? undefined,
+  }, ['title', 'excerpt', 'body', 'price', 'benefits']);
 }
 
 export async function getOffers(opts: { includeInactive?: boolean } = {}): Promise<Offer[]> {
@@ -459,14 +513,15 @@ export async function getOfferById(id: string): Promise<Offer | null> {
 //  OŚ CZASU
 // ============================================================================
 function mapTimelineRow(row: any): TimelineEntry {
-  return {
+  return tr(row, {
     id: row.id,
     year: row.year,
     title: row.title,
     description: row.description ?? '',
     image: row.image_url ? { id: `${row.id}-img`, url: row.image_url, alt: row.image_alt ?? row.title, position: 0 } : undefined,
     position: row.position ?? 0,
-  };
+    translations: row.translations ?? undefined,
+  }, ['title', 'description']);
 }
 
 export async function getTimeline(): Promise<TimelineEntry[]> {
@@ -505,7 +560,27 @@ export async function getHomeContent(): Promise<HomeContent> {
       const supabase = createPublicClient();
       const { data, error } = await supabase.from('page_content').select('value').eq('key', 'home').maybeSingle();
       if (error) throw error;
-      return mergeHomeContent(data?.value ?? null);
+      const merged = overlayLang(mergeHomeContent(data?.value ?? null), data?.value, HOME_TR_KEYS);
+      // Etykiety statystyk: tablica napisów w tej samej kolejności co PL.
+      try {
+        const raw = data?.value as any;
+        let lang: Lang = 'pl';
+        try {
+          lang = getLang();
+        } catch {
+          return merged;
+        }
+        const labels = lang === 'pl' ? null : raw?.[lang]?.stats;
+        if (Array.isArray(labels) && labels.length === merged.stats.length) {
+          merged.stats = merged.stats.map((s, i) => ({
+            ...s,
+            label: typeof labels[i] === 'string' && (labels[i] as string).trim() ? (labels[i] as string) : s.label,
+          }));
+        }
+      } catch {
+        /* fallback PL */
+      }
+      return merged;
     } catch (e) {
       console.error('[queries.getHomeContent] fallback:', e);
     }
@@ -519,7 +594,41 @@ export async function getAboutContent(): Promise<AboutContent> {
       const supabase = createPublicClient();
       const { data, error } = await supabase.from('page_content').select('value').eq('key', 'about').maybeSingle();
       if (error) throw error;
-      return mergeAboutContent(data?.value ?? null);
+      const merged = overlayLang(mergeAboutContent(data?.value ?? null), data?.value, ABOUT_TR_KEYS);
+      // Wartości: cała tablica, tylko gdy długość zgadza się z PL. Obiekty: podpisy po dopasowaniu URL.
+      try {
+        const raw = data?.value as any;
+        let lang: Lang = 'pl';
+        try {
+          lang = getLang();
+        } catch {
+          return merged;
+        }
+        if (lang !== 'pl') {
+          const o = raw?.[lang];
+          if (o && typeof o === 'object') {
+            const vals = (o as any).values;
+            if (Array.isArray(vals) && vals.length === merged.values.length) {
+              merged.values = merged.values.map((v, i) => ({
+                t: typeof vals[i]?.t === 'string' && (vals[i].t as string).trim() ? (vals[i].t as string) : v.t,
+                d: typeof vals[i]?.d === 'string' && (vals[i].d as string).trim() ? (vals[i].d as string) : v.d,
+              }));
+            }
+            const objs = (o as any).obiekty;
+            if (Array.isArray(objs)) {
+              merged.obiekty = merged.obiekty.map((p) => {
+                const hit = objs.find((x: any) => x && x.url === p.url);
+                return hit && typeof hit.alt === 'string' && (hit.alt as string).trim()
+                  ? { ...p, alt: hit.alt as string }
+                  : p;
+              });
+            }
+          }
+        }
+      } catch {
+        /* fallback PL */
+      }
+      return merged;
     } catch (e) {
       console.error('[queries.getAboutContent] fallback:', e);
     }
@@ -533,7 +642,23 @@ export async function getPageHeaders(): Promise<PageHeaders> {
       const supabase = createPublicClient();
       const { data, error } = await supabase.from('page_content').select('value').eq('key', 'headers').maybeSingle();
       if (error) throw error;
-      return mergePageHeaders(data?.value ?? null);
+      const merged = mergePageHeaders(data?.value ?? null);
+      let lang: Lang = 'pl';
+      try {
+        lang = getLang();
+      } catch {
+        return merged;
+      }
+      if (lang === 'pl') return merged;
+      const raw = data?.value as any;
+      const o = raw?.[lang];
+      if (!o || typeof o !== 'object') return merged;
+      const out = { ...merged };
+      (Object.keys(DEFAULT_PAGE_HEADERS) as (keyof PageHeaders)[]).forEach((k) => {
+        const alt = (o as any)[k]?.image_alt;
+        if (typeof alt === 'string' && alt.trim()) out[k] = { ...out[k], image_alt: alt };
+      });
+      return out;
     } catch (e) {
       console.error('[queries.getPageHeaders] fallback:', e);
     }
@@ -547,7 +672,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       const supabase = createPublicClient();
       const { data, error } = await supabase.from('site_settings').select('value').eq('key', 'general').maybeSingle();
       if (error) throw error;
-      return mergeSiteSettings(data?.value ?? null);
+      return overlayLang(mergeSiteSettings(data?.value ?? null), data?.value, SETTINGS_TR_KEYS);
     } catch (e) {
       console.error('[queries.getSiteSettings] fallback:', e);
     }
@@ -733,7 +858,7 @@ function parseTeamVideos(raw: unknown): Stallion['videos'] {
 }
 
 function mapStallionRow(row: any): Stallion {
-  return {
+  return tr(row, {
     id: row.id,
     slug: row.slug,
     name: row.name,
@@ -771,7 +896,8 @@ function mapStallionRow(row: any): Stallion {
     featured: row.featured ?? false,
     position: row.position ?? 0,
     publish: row.publish ?? 'szkic',
-  };
+    translations: row.translations ?? undefined,
+  }, ['breed', 'color', 'description', 'achievements', 'covering_price', 'semen', 'season', 'station']);
 }
 export async function getStallions(opts: { includeUnpublished?: boolean } = {}): Promise<Stallion[]> {
   if (isSupabaseConfigured) {
@@ -806,7 +932,7 @@ export async function getStallionById(id: string): Promise<Stallion | null> {
 }
 
 function mapLegendRow(row: any): Legend {
-  return {
+  return tr(row, {
     id: row.id,
     slug: row.slug,
     name: row.name,
@@ -825,7 +951,8 @@ function mapLegendRow(row: any): Legend {
     featured: row.featured ?? false,
     position: row.position ?? 0,
     publish: row.publish ?? 'opublikowany',
-  };
+    translations: row.translations ?? undefined,
+  }, ['breed', 'color', 'years_at_stable', 'where_now', 'achievements', 'story']);
 }
 export async function getLegends(opts: { includeUnpublished?: boolean } = {}): Promise<Legend[]> {
   if (isSupabaseConfigured) {

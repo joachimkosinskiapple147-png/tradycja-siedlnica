@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { Ornament } from '@/components/ui/Primitives';
+import { Ornament } from '@/components/ui/Ornament';
+import type { Lang } from '@/lib/lang';
+import { t } from '@/lib/dict';
 import Lightbox from '@/components/ui/Lightbox';
 import type { Pedigree } from '@/lib/types';
 
@@ -33,27 +35,28 @@ function Branch({
   );
 }
 
-export default function PedigreeDisplay({ pedigree }: { pedigree?: Pedigree }) {
+export default function PedigreeDisplay({ pedigree, lang }: { pedigree?: Pedigree; lang: Lang }) {
+  const d = t(lang);
   const [open, setOpen] = useState(false);
   const withImage = (pedigree ?? {}) as PedigreeWithImage;
   const imageUrl = withImage.image_url?.trim();
   // Rodowód wyświetlamy także gdy jest SAMO zdjęcie tablicy (bez tekstu).
   if (!pedigree || (!pedigree.sire && !pedigree.dam && !pedigree.damsire && !pedigree.notes && !imageUrl)) return null;
-  const imageAlt = withImage.image_alt?.trim() || 'Tablica rodowodowa';
+  const imageAlt = withImage.image_alt?.trim() || d.pedigree.pedigreeChart;
 
   return (
     <div className="rounded-3xl border border-brass/25 bg-cream p-5 sm:p-7">
       <div className="flex items-center justify-between gap-3">
         <span className="text-[0.66rem] font-bold uppercase tracking-eyebrow text-brass-deep">
-          Drzewo genealogiczne
+          {d.pedigree.tree}
         </span>
         <Ornament className="w-20" />
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Branch label="Ojciec" value={pedigree.sire} line={pedigree.sire_line} />
-        <Branch label="Matka" value={pedigree.dam} line={pedigree.dam_line} />
-        <Branch label="Ojciec matki" value={pedigree.damsire} />
+        <Branch label={d.pedigree.father} value={pedigree.sire} line={pedigree.sire_line} />
+        <Branch label={d.pedigree.mother} value={pedigree.dam} line={pedigree.dam_line} />
+        <Branch label={d.pedigree.damsire} value={pedigree.damsire} />
       </div>
 
       {pedigree.notes && (
@@ -70,7 +73,7 @@ export default function PedigreeDisplay({ pedigree }: { pedigree?: Pedigree }) {
             type="button"
             onClick={() => setOpen(true)}
             className="group relative block aspect-[4/3] w-full touch-manipulation select-none sm:aspect-[16/10]"
-            aria-label="Otwórz rodowód na pełny ekran"
+            aria-label={d.pedigree.openFullscreen}
           >
             <Image
               src={imageUrl}
@@ -80,7 +83,7 @@ export default function PedigreeDisplay({ pedigree }: { pedigree?: Pedigree }) {
               className="object-contain bg-ivory transition-transform duration-500 group-active:scale-[0.99]"
             />
             <span className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-navy/70 px-4 py-2 text-[0.7rem] font-bold uppercase tracking-wide2 text-ivory backdrop-blur active:bg-navy/85">
-              Dotknij, aby powiększyć
+              {d.pedigree.tapToEnlarge}
             </span>
           </button>
           <div className="space-y-3 px-5 py-4">
@@ -89,7 +92,7 @@ export default function PedigreeDisplay({ pedigree }: { pedigree?: Pedigree }) {
               onClick={() => setOpen(true)}
               className="btn-brass w-full !py-4 text-[0.85rem] active:scale-[0.99]"
             >
-              Zobacz rodowód na pełnym ekranie →
+              {d.pedigree.seeFullscreen} →
             </button>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[0.82rem] font-semibold text-charcoal/60">{imageAlt}</span>
@@ -98,7 +101,7 @@ export default function PedigreeDisplay({ pedigree }: { pedigree?: Pedigree }) {
                 download
                 className="link-underline text-[0.74rem] font-bold uppercase tracking-wide2 text-charcoal/50"
               >
-                Pobierz plik
+                {d.pedigree.downloadFile}
               </a>
             </div>
           </div>
@@ -110,6 +113,7 @@ export default function PedigreeDisplay({ pedigree }: { pedigree?: Pedigree }) {
         index={open ? 0 : null}
         onClose={() => setOpen(false)}
         rotateHint
+        lang={lang}
       />
     </div>
   );

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import type { Album } from '@/lib/types';
 import { saveAlbum } from '@/actions/gallery';
 import { SubmitButton } from '@/components/site/FormBits';
+import TranslationsEditor, { type TrState, trFromRow } from '@/components/admin/TranslationsEditor';
 import ImageUploader, { type ImageRow } from '@/components/admin/ImageUploader';
 import SingleImageField from '@/components/admin/SingleImageField';
 
@@ -40,6 +41,7 @@ export default function AlbumForm({ album }: { album?: Album }) {
     if (state.ok && state.id) router.push(`/admin/galeria/${state.id}?zapisano=1`);
   }, [state, router]);
   const [cover, setCover] = useState({ url: album?.cover.url ?? '', alt: album?.cover.alt ?? '' });
+  const [tr, setTr] = useState<TrState>(() => trFromRow(album?.translations));
   const [images, setImages] = useState<ImageRow[]>(
     album?.images.map((i) => ({ url: i.url, alt: i.alt ?? '' })) ?? []
   );
@@ -55,6 +57,8 @@ export default function AlbumForm({ album }: { album?: Album }) {
           <input type="hidden" name="image_alt" value={img.alt} />
         </span>
       ))}
+
+      <input type="hidden" name="translations_json" value={JSON.stringify(tr)} />
 
       {state.message && (
         <p className={`border px-4 py-3 text-sm ${state.ok ? 'border-forest/40 bg-forest/5 text-forest' : 'border-red-300 bg-red-50 text-red-700'}`}>
@@ -119,6 +123,18 @@ export default function AlbumForm({ album }: { album?: Album }) {
                 Podgląd na stronie
               </Link>
             )}
+
+<Section title="Tłumaczenia EN / DE">
+            <p className="text-[0.8rem] text-charcoal/60">Które pola przetłumaczyć — resztę strona pokaże po polsku.</p>
+            <TranslationsEditor
+              value={tr}
+              onChange={setTr}
+              fields={[
+                { key: 'title', label: 'Tytuł' },
+                { key: 'description', label: 'Opis', multiline: true },
+              ]}
+            />
+          </Section>
 
             <div className="flex flex-col gap-3">
               <SubmitButton label={album ? 'Zapisz zmiany' : 'Utwórz album'} />
