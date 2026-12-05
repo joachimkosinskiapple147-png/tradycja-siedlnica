@@ -2,7 +2,8 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { withLang } from '@/lib/lang';
+import { usePathname } from 'next/navigation';
+import { stripLang, withLang } from '@/lib/lang';
 import { navItems } from '@/lib/dict';
 import type { Lang } from '@/lib/lang';
 import { t } from '@/lib/dict';
@@ -13,6 +14,13 @@ import type { NavVisibility } from './Header';
 export default function MobileNav({ open, onClose, phone, phoneHref, visibility, lang }: { open: boolean; onClose: () => void; phone: string; phoneHref: string; visibility?: NavVisibility; lang: Lang }) {
   const items = navItems(lang, visibility);
   const d = t(lang);
+  const rawPath = usePathname();
+  const current = stripLang(rawPath ?? '/');
+  // Gdy adres się zmieni (nawigacja, wstecz), panel na pewno się zamyka.
+  useEffect(() => {
+    onClose();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current]);
   useEffect(() => {
     if (open) {
       document.body.style.overflow = 'hidden';

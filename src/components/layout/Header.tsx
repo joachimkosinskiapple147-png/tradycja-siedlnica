@@ -51,8 +51,8 @@ export default function Header({ phone, phoneHref, visibility, lang }: { phone: 
           hidden ? '-translate-y-full' : 'translate-y-0'
         )}
       >
-        <div className="shell-wide flex h-[64px] items-center justify-between gap-3 md:h-[68px]">
-          <Link href={withLang(lang, "/")} aria-label={d.header.homeAria} className="shrink-0">
+        <div className="shell-wide flex h-[64px] min-w-0 items-center justify-between gap-2 md:h-[68px] md:gap-3">
+          <Link href={withLang(lang, "/")} aria-label={d.header.homeAria} className="min-w-0 shrink">
             <Logo variant="light" />
           </Link>
 
@@ -77,7 +77,7 @@ export default function Header({ phone, phoneHref, visibility, lang }: { phone: 
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex min-w-0 shrink-0 items-center gap-1.5 md:gap-2">
             <a
               href={`tel:${phoneHref}`}
               className="hidden items-center gap-2 rounded-full border border-navy/15 px-3.5 py-2 text-[0.78rem] font-semibold text-navy transition-colors hover:border-navy xl:inline-flex"
@@ -91,10 +91,10 @@ export default function Header({ phone, phoneHref, visibility, lang }: { phone: 
             <Link href={withLang(lang, "/stanowka")} className="btn-brass hidden !px-4 !py-2.5 text-[0.74rem] lg:inline-flex">
               {d.nav.stallions}
             </Link>
-            <Link href={withLang(lang, "/konie")} className="btn-primary !px-3 !py-2 text-[0.68rem] md:hidden" aria-label={d.nav.horses}>
+            <Link href={withLang(lang, "/konie")} className="btn-primary !px-2.5 !py-2 text-[0.66rem] sm:!px-3 sm:text-[0.68rem] md:hidden" aria-label={d.nav.horses}>
               {d.nav.horses}
             </Link>
-            <Link href={withLang(lang, "/stanowka")} className="btn-brass !px-3 !py-2 text-[0.68rem] lg:hidden" aria-label={d.nav.stallions}>
+            <Link href={withLang(lang, "/stanowka")} className="btn-brass !px-2.5 !py-2 text-[0.66rem] sm:!px-3 sm:text-[0.68rem] lg:hidden" aria-label={d.nav.stallions}>
               {d.nav.stallions}
             </Link>
             <LangSwitcher className="hidden md:flex" />
@@ -102,7 +102,7 @@ export default function Header({ phone, phoneHref, visibility, lang }: { phone: 
               type="button"
               onClick={() => setOpen(true)}
               aria-label={d.header.openMenu}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-navy hover:bg-navy/5 lg:hidden"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-navy hover:bg-navy/5 active:bg-navy/10 lg:hidden"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
